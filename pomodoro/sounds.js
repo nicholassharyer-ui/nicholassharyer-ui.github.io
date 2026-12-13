@@ -168,6 +168,41 @@ const SOUNDS = {
     tone({ pitches: [[0, 300], [0.15, 900], [0.35, 500]], wobble: 25, volume: 0.12 });
   },
 
+  griffin() {    // an eagle screech, then a lion-ish growl
+    tone({ pitches: [[0, 1900], [0.3, 1300]], wave: "sawtooth", muffle: 3000, volume: 0.05, wobble: 40 });
+    tone({ pitches: [[0, 130], [0.4, 90]], wave: "sawtooth", muffle: 500, start: 0.3, volume: 0.18, wobble: 14 });
+  },
+  yeti() {       // a big, deep "hoo-AH!"
+    tone({ pitches: [[0, 160], [0.2, 150]], wave: "sawtooth", muffle: 600, volume: 0.15 });
+    tone({ pitches: [[0, 170], [0.15, 250], [0.5, 140]], wave: "sawtooth", muffle: 700, start: 0.25, volume: 0.18, wobble: 10 });
+  },
+  ghost() {      // a spooky "oooOOOooo" with an echo
+    tone({ pitches: [[0, 300], [0.4, 520], [0.9, 280]], volume: 0.14, wobble: 20 });
+    tone({ pitches: [[0, 300], [0.4, 520], [0.9, 280]], start: 0.3, volume: 0.05, wobble: 20 });
+  },
+  slime() {      // a squishy "blorp" and a little bubble pop
+    tone({ pitches: [[0, 180], [0.12, 520]], volume: 0.18 });
+    tone({ pitches: [[0, 520], [0.15, 140]], start: 0.12, volume: 0.16 });
+    tone({ pitches: [[0, 1200], [0.04, 1800]], start: 0.35, volume: 0.06 });
+  },
+  thunderbird() { // a thunder crack and a sharp cry
+    noise({ length: 0.6, from: 700, to: 80, volume: 0.35 });
+    tone({ pitches: [[0, 1600], [0.35, 1150]], wave: "sawtooth", muffle: 2500, start: 0.15, volume: 0.05, wobble: 30 });
+  },
+  mandrake() {   // a tiny (harmless) scream
+    tone({ pitches: [[0, 900], [0.1, 1500], [0.45, 1100]], wave: "sawtooth", muffle: 3000, volume: 0.05, wobble: 45 });
+  },
+  imp() {        // a cheeky "hehehe"
+    for (let i = 0; i < 3; i++) {
+      tone({ pitches: [[0, 700 + i * 90], [0.07, 900 + i * 90]], wave: "square", muffle: 1600, start: i * 0.11, volume: 0.05 });
+    }
+  },
+  kappa() {      // a watery "kwa" and a couple of bubbles
+    tone({ pitches: [[0, 520], [0.15, 300]], wave: "triangle", volume: 0.15 });
+    tone({ pitches: [[0, 400], [0.06, 700]], start: 0.22, volume: 0.07 });
+    tone({ pitches: [[0, 500], [0.06, 850]], start: 0.32, volume: 0.06 });
+  },
+
   // --- Secret creatures ---
   moonmoth() {   // fluttering wings and a soft twinkle
     noise({ length: 0.4, from: 3000, to: 5000, kind: "bandpass", volume: 0.06 });

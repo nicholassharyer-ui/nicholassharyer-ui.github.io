@@ -7,6 +7,7 @@
 //   egg           - the egg's shell and spot colours
 //   feet          - foot colour (if different from the body)
 //   noMouth       - true for birds: the beak replaces the mouth
+//   noFeet        - true for pets that float or ooze instead of standing
 //   ears          - behind the head, appear at the Kid stage
 //   top           - in front of everything (horns, crests), appear at Kid
 //   back          - tails, wings and so on, behind the body, appear at Teen
@@ -33,6 +34,11 @@ const SHAPES = {
   tall:  "M100 58 C140 58 160 98 160 136 C160 170 134 186 100 186 C66 186 40 170 40 136 C40 98 60 58 100 58 Z",
   wide:  "M100 70 C152 70 172 104 172 140 C172 172 140 186 100 186 C60 186 28 172 28 140 C28 104 48 70 100 70 Z",
   pear:  "M100 62 C134 62 150 96 156 130 C162 166 140 186 100 186 C60 186 38 166 44 130 C50 96 66 62 100 62 Z",
+  // A floating sheet with a wavy bottom edge ("Q" makes each little wave)
+  ghost: "M100 58 C140 58 160 94 160 130 L160 176 Q150 188 140 176 Q130 164 120 178 Q110 190 100 178 " +
+         "Q90 166 80 178 Q70 190 60 176 Q50 164 40 176 L40 130 C40 94 60 58 100 58 Z",
+  // A droplet: pointed at the top, round at the bottom
+  drop:  "M100 54 C112 80 160 110 164 150 C168 180 144 186 100 186 C56 186 32 180 36 150 C40 110 88 80 100 54 Z",
 };
 
 // A thick line with an outline around it. Used for tails, tentacles and antlers.
@@ -291,6 +297,147 @@ const SPECIES = [
       <circle cx="158" cy="168" r="14" fill="#fffaf4" stroke="ink" />`,
     markings: `<ellipse cx="100" cy="158" rx="32" ry="26" fill="#f3e3cc" />`,
     face: `<ellipse cx="100" cy="124" rx="5" ry="3.5" fill="#ff8f80" />`,
+  },
+
+  {
+    id: "griffin", name: "Griffin", type: "mythical", shape: "round",
+    body: "#d9a85b", noMouth: true,
+    egg: { shell: "#fbf0dc", spots: "#b9853f" },
+    ears: `
+      <polygon points="54,94 48,50 84,74" fill="#fff4e6" stroke="ink" />
+      <polygon points="146,94 152,50 116,74" fill="#fff4e6" stroke="ink" />`,
+    back: `
+      <path d="M48 122 Q0 98 8 54 Q22 70 32 68 Q28 84 42 86 Q38 100 56 102 Z" fill="#b9853f" stroke="ink" />
+      <path d="M152 122 Q200 98 192 54 Q178 70 168 68 Q172 84 158 86 Q162 100 144 102 Z" fill="#b9853f" stroke="ink" />
+      <g class="swish">
+        ${tube("M146 170 Q188 178 186 142", "#d9a85b", 7)}
+        <circle cx="187" cy="136" r="10" fill="#8a5a2b" stroke="ink" />
+      </g>`,
+    markings: `
+      <ellipse cx="100" cy="166" rx="36" ry="22" fill="#efd2a0" />
+      <path d="M30 142 C30 100 56 64 100 64 C144 64 170 100 170 142 C150 128 128 132 100 142 C72 132 50 128 30 142 Z"
+            fill="#fff4e6" />`,
+    face: `<path d="M91 120 L109 120 Q109 133 100 138 Q95 131 91 120 Z" fill="#f2a93b" stroke="ink" />`,
+  },
+  {
+    id: "yeti", name: "Yeti", type: "mythical", shape: "wide",
+    body: "#e8f0f6", feet: "#9fb6c8", shinyTint: "#ffd1a8",
+    egg: { shell: "#f4f8fb", spots: "#9fb6c8" },
+    ears: `
+      <path d="M62 86 Q52 64 62 50 Q68 68 78 76 Z" fill="#c9b8a0" stroke="ink" />
+      <path d="M138 86 Q148 64 138 50 Q132 68 122 76 Z" fill="#c9b8a0" stroke="ink" />`,
+    back: `
+      <polygon points="32,112 12,120 28,130 8,140 28,148 12,160 34,164" fill="#e8f0f6" stroke="ink" />
+      <polygon points="168,112 188,120 172,130 192,140 172,148 188,160 166,164" fill="#e8f0f6" stroke="ink" />`,
+    markings: `
+      <ellipse cx="100" cy="124" rx="42" ry="30" fill="#9fb6c8" />
+      <g stroke="#c4d4e0" stroke-width="3" stroke-linecap="round">
+        <line x1="84" y1="74" x2="88" y2="86" />
+        <line x1="100" y1="72" x2="100" y2="86" />
+        <line x1="116" y1="74" x2="112" y2="86" />
+        <line x1="50" y1="164" x2="58" y2="172" />
+        <line x1="150" y1="164" x2="142" y2="172" />
+      </g>`,
+  },
+  {
+    id: "ghost", name: "Ghost", type: "mythical", shape: "ghost",
+    body: "#eef0ff", noFeet: true, shinyTint: "#b8f5d0",
+    egg: { shell: "#f7f8ff", spots: "#c9cff5" },
+    top: `<path d="M100 60 Q112 46 104 34 Q122 42 114 62 Z" fill="#eef0ff" stroke="ink" />`,
+    back: `
+      <ellipse cx="36" cy="128" rx="10" ry="20" transform="rotate(-40 36 128)" fill="#eef0ff" stroke="ink" />
+      <ellipse cx="164" cy="128" rx="10" ry="20" transform="rotate(40 164 128)" fill="#eef0ff" stroke="ink" />`,
+    markings: `<ellipse cx="100" cy="176" rx="70" ry="16" fill="#dde1fb" />`,
+  },
+  {
+    id: "slime", name: "Slime", type: "mythical", shape: "drop",
+    body: "#7ddc8a", noFeet: true,
+    egg: { shell: "#e8f9ea", spots: "#7ddc8a" },
+    ears: `
+      ${tube("M82 84 Q74 72 68 64", "#7ddc8a", 6)}
+      ${tube("M118 84 Q126 72 132 64", "#7ddc8a", 6)}
+      <circle cx="66" cy="60" r="9" fill="#7ddc8a" stroke="ink" />
+      <circle cx="134" cy="60" r="9" fill="#7ddc8a" stroke="ink" />`,
+    back: `<ellipse cx="100" cy="184" rx="78" ry="11" fill="#7ddc8a" stroke="ink" />`,
+    markings: `
+      <circle cx="62" cy="152" r="7" fill="#b6f0be" />
+      <circle cx="134" cy="162" r="9" fill="#b6f0be" />
+      <circle cx="122" cy="88" r="4" fill="#b6f0be" />
+      <circle cx="110" cy="172" r="4" fill="#b6f0be" />`,
+  },
+  {
+    id: "thunderbird", name: "Thunderbird", type: "mythical", shape: "round",
+    body: "#3d5a9e", feet: "#f2c14e", noMouth: true,
+    egg: { shell: "#e3e9f7", spots: "#ffd84d" },
+    back: `
+      <polygon points="46,136 2,110 20,104 0,84 24,86 14,62 52,100" fill="#2c4380" stroke="ink" />
+      <polygon points="154,136 198,110 180,104 200,84 176,86 186,62 148,100" fill="#2c4380" stroke="ink" />
+      <polygon points="130,176 172,198 162,180 186,182 150,162" fill="#2c4380" stroke="ink" />`,
+    markings: `
+      <ellipse cx="100" cy="164" rx="34" ry="22" fill="#9fb8f0" />
+      <polygon points="104,144 92,162 101,162 96,180 112,158 103,158 108,144" fill="#ffd84d" />`,
+    top: `<polygon points="95,72 104,46 97,48 108,22 113,46 106,44 108,72" fill="#ffd84d" stroke="ink" />`,
+    face: `<path d="M92 121 L108 121 L100 132 Z" fill="#f2c14e" stroke="ink" />`,
+  },
+  {
+    id: "mandrake", name: "Mandrake", type: "mythical", shape: "pear",
+    body: "#e8cfa8",
+    egg: { shell: "#f8efe1", spots: "#7cc35b" },
+    top: `
+      ${tube("M100 64 L100 40", "#5f9a43", 4)}
+      <ellipse cx="86" cy="36" rx="14" ry="7" transform="rotate(-30 86 36)" fill="#7cc35b" stroke="ink" />
+      <ellipse cx="114" cy="36" rx="14" ry="7" transform="rotate(30 114 36)" fill="#7cc35b" stroke="ink" />
+      <ellipse cx="100" cy="24" rx="7" ry="13" fill="#8fd16a" stroke="ink" />`,
+    back: `
+      ${tube("M48 138 Q28 148 24 170", "#d9bb8f", 6)}
+      ${tube("M152 138 Q172 148 176 170", "#d9bb8f", 6)}
+      ${tube("M88 184 Q84 196 74 200", "#d9bb8f", 4)}
+      ${tube("M112 184 Q116 196 126 200", "#d9bb8f", 4)}`,
+    markings: `
+      <g stroke="#c9a878" stroke-width="2.5" fill="none" stroke-linecap="round">
+        <path d="M58 100 Q64 108 62 118" />
+        <path d="M142 100 Q136 108 138 118" />
+        <path d="M70 158 Q78 166 76 176" />
+        <path d="M130 158 Q122 166 124 176" />
+      </g>`,
+  },
+  {
+    id: "imp", name: "Imp", type: "mythical", shape: "round",
+    body: "#d9534f",
+    egg: { shell: "#fbe3df", spots: "#a8323a" },
+    ears: `
+      <path d="M66 84 Q54 62 62 44 Q72 62 84 74 Z" fill="#6b3b2e" stroke="ink" />
+      <path d="M134 84 Q146 62 138 44 Q128 62 116 74 Z" fill="#6b3b2e" stroke="ink" />
+      <polygon points="40,114 14,98 42,100" fill="#d9534f" stroke="ink" />
+      <polygon points="160,114 186,98 158,100" fill="#d9534f" stroke="ink" />`,
+    back: `
+      <path d="M48 114 Q20 80 4 96 Q14 104 8 114 Q20 112 20 124 Q32 118 44 132 Z" fill="#a8323a" stroke="ink" />
+      <path d="M152 114 Q180 80 196 96 Q186 104 192 114 Q180 112 180 124 Q168 118 156 132 Z" fill="#a8323a" stroke="ink" />
+      <g class="swish">
+        ${tube("M148 170 Q188 174 182 140", "#d9534f", 6)}
+        <polygon points="175,142 182,124 192,140" fill="#d9534f" stroke="ink" />
+      </g>`,
+    markings: `<ellipse cx="100" cy="164" rx="34" ry="22" fill="#f7b2a6" />`,
+    face: `<polygon points="103,137 109,137 106,143" fill="#ffffff" />`,
+  },
+  {
+    id: "kappa", name: "Kappa", type: "mythical", shape: "round",
+    body: "#6fbf8f", noMouth: true,
+    egg: { shell: "#e5f4ea", spots: "#7a6a3a" },
+    top: `
+      <path d="M68 74 Q72 60 84 64 Q90 52 100 58 Q110 52 116 64 Q128 60 132 74" stroke="ink-color"
+            stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M68 74 Q72 60 84 64 Q90 52 100 58 Q110 52 116 64 Q128 60 132 74" stroke="#2f6b4c"
+            stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      <ellipse cx="100" cy="68" rx="24" ry="8" fill="#bfe3ff" stroke="ink" />`,
+    back: `<ellipse cx="100" cy="132" rx="76" ry="60" fill="#7a6a3a" stroke="ink" />`,
+    markings: `
+      <ellipse cx="100" cy="162" rx="36" ry="24" fill="#f3e3a0" />
+      <g stroke="#d6c27a" stroke-width="2.5" stroke-linecap="round">
+        <line x1="100" y1="140" x2="100" y2="184" />
+        <line x1="70" y1="160" x2="130" y2="160" />
+      </g>`,
+    face: `<path d="M91 121 L109 121 L100 133 Z" fill="#f2c14e" stroke="ink" />`,
   },
 
   // ===== Secret creatures =====

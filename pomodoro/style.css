@@ -388,6 +388,231 @@
   animation: none;
 }
 
+/* ===== Traits ===== */
+
+/* Under the pet's status: "Night Owl · +25% XP for sessions finished 9 pm–4 am" */
+.trait {
+  margin: -6px 0 12px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.trait .active {
+  color: #3f8150;
+  font-weight: 700;
+}
+
+/* Trait names are painted with a gradient in the species' two colours.
+   The trick: give the text a gradient BACKGROUND, cut the background to the
+   shape of the letters ("background-clip: text"), and make the letters
+   themselves see-through. --c1 and --c2 come from traits.js. */
+.trait-name {
+  background: linear-gradient(90deg, var(--c1), var(--c2), var(--c1));
+  background-size: 200% 100%;          /* twice as wide, so it can slide */
+  -webkit-background-clip: text;       /* "-webkit-" = needed for some browsers */
+  background-clip: text;
+  color: transparent;
+  font-weight: 800;
+}
+.choice .trait-name {
+  width: fit-content;                  /* only as wide as the words, so both colours show */
+  margin-inline: auto;
+  color: transparent;                  /* repeated here to beat the ".choice small" grey */
+  font-weight: 800;
+}
+
+/* On hover the gradient slowly slides across the letters, like a shimmer */
+@keyframes shimmer {
+  to { background-position: -200% 0; }
+}
+.choice:not(.locked):hover .trait-name,
+.choice:not(.locked):focus-visible .trait-name {
+  animation: shimmer 2.5s linear infinite;
+}
+
+/* ===== Pets whose trait would help you right now ===== */
+
+/* Two background layers:
+   1. on top, a soft tint of the pet's colours, filling only the inside ("padding-box")
+   2. underneath, a gradient of its two colours that reaches under the border
+      ("border-box"). The border itself is see-through, so that gradient shows
+      through it, making a coloured border.
+   color-mix() blends two colours: here 14% of the pet's colour into the cream. */
+.choice.trait-active {
+  border: 2.5px solid transparent;
+  background:
+    linear-gradient(160deg,
+      color-mix(in srgb, var(--c1) 14%, var(--bg-top)),
+      color-mix(in srgb, var(--c2) 14%, var(--bg-top))) padding-box,
+    linear-gradient(90deg, var(--c1), var(--c2), #fff6c2, var(--c1)) border-box;
+  background-size: 100% 100%, 300% 100%;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--c1) 30%, transparent);
+  animation: border-shimmer 4s linear infinite;
+}
+
+/* Slides the border gradient around, so the border shimmers */
+@keyframes border-shimmer {
+  from { background-position: 0 0, 0% 0; }
+  to   { background-position: 0 0, 300% 0; }
+}
+
+/* Keep the shimmering border on hover (normal cards turn orange instead) */
+.choice.trait-active:hover {
+  border-color: transparent;
+}
+
+/* The little "✨ Active now" label at the top of the card */
+/* "position: absolute" pins it to the card's top edge without taking up
+   space, so lit cards stay the same height as the others */
+.choice.trait-active {
+  position: relative;
+}
+.choice .active-label {
+  position: absolute;
+  top: 5px;
+  left: 0;
+  right: 0;
+  margin: 0;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* The wave: every letter bobs up, each a little after the one before.
+   --i is the letter's number (0, 1, 2...), set in script.js.
+   Each letter's colour is a blend from --c1 to --c2, so together they
+   still form a gradient. calc() does maths inside CSS. */
+.choice .active-label i {
+  display: inline-block;        /* plain text can't move; inline-blocks can */
+  font-style: normal;
+  color: color-mix(in srgb, var(--c2) calc(var(--i) * 8%), var(--c1));
+  animation: wave 2.6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.07s);
+}
+@keyframes wave {
+  0%, 40%, 100% { transform: translateY(0); }
+  20%           { transform: translateY(-4px); }
+}
+
+/* ===== Scene extras: the moon pulses, the dragon breathes fire... ===== */
+
+/* Hidden unless the pet's trait is working: active right now, or always on */
+.choice .scene-extra {
+  display: none;
+}
+.choice.trait-active .scene-extra,
+.choice.trait-always .scene-extra {
+  display: inline;
+}
+
+/* "transform-box: fill-box" makes a shape grow or spin around its OWN
+   centre instead of the corner of the drawing */
+.x-pulse, .x-twinkle, .x-roll, .x-ripple, .x-breath, .x-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.x-pulse   { animation: x-pulse 2.4s ease-in-out infinite; }
+.x-glow    { animation: x-glow 3s ease-in-out infinite; }
+.x-spin    { animation: x-spin 12s linear infinite; }
+.x-roll    { animation: x-spin 1.4s linear infinite; }
+.x-twinkle { animation: x-twinkle 1.8s ease-in-out infinite; }
+.x-rise    { animation: x-rise 3s ease-out infinite; }
+.x-float   { animation: x-float 3s ease-in-out infinite; }
+.x-fall    { animation: x-fall 4s linear infinite; }
+.x-drift   { animation: x-drift 9s linear infinite; }
+.x-flash   { animation: x-flash 3.2s linear infinite; }
+.x-flicker { animation: x-flicker 2s steps(1) infinite; }
+.x-breath  { animation: x-breath 1.35s ease-out infinite; transform-origin: left center; }
+.x-ripple  { animation: x-ripple 2.2s ease-out infinite; }
+.x-pop     { animation: x-pop 3s ease-out infinite; transform-origin: center bottom; }
+.x-erupt   { animation: x-erupt 1.5s ease-out infinite; }
+.x-shoot   { animation: x-shoot 3.5s ease-in infinite; }
+
+@keyframes x-pulse   { 0%, 100% { transform: scale(0.85); opacity: 0.2; } 50% { transform: scale(1.2); opacity: 0.7; } }
+@keyframes x-glow    { 0%, 100% { opacity: 0.05; } 50% { opacity: 0.35; } }
+@keyframes x-spin    { to { transform: rotate(360deg); } }
+@keyframes x-twinkle { 0%, 100% { transform: scale(0.3); opacity: 0; } 50% { transform: scale(1.3); opacity: 1; } }
+@keyframes x-rise    { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; }
+                       100% { transform: translateY(-70px); opacity: 0; } }
+@keyframes x-float   { 0%, 100% { transform: translate(0, 0); opacity: 0.4; } 50% { transform: translate(6px, -10px); opacity: 1; } }
+@keyframes x-fall    { 0% { transform: translate(0, -10px); opacity: 0; } 10% { opacity: 1; }
+                       100% { transform: translate(10px, 200px); opacity: 0.7; } }
+@keyframes x-drift   { from { transform: translateX(-60px); } to { transform: translateX(270px); } }
+@keyframes x-flash   { 0%, 8%, 14%, 100% { opacity: 0; } 4%, 11% { opacity: 1; } }
+@keyframes x-flicker { 0%, 100% { opacity: 0.9; } 45% { opacity: 0.1; } 55% { opacity: 0.9; } 70% { opacity: 0.4; } }
+@keyframes x-breath  { 0% { transform: translate(0, 0) scale(0.3); opacity: 0; } 20% { opacity: 1; }
+                       100% { transform: translate(52px, -20px) scale(1.7); opacity: 0; } }
+@keyframes x-ripple  { 0% { transform: scale(0.3); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+@keyframes x-pop     { 0% { transform: scale(0); } 25%, 85% { transform: scale(1); } 100% { transform: scale(0); } }
+@keyframes x-erupt   { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; }
+                       100% { transform: translate(var(--dx), -55px); opacity: 0; } }
+@keyframes x-shoot   { 0% { transform: translate(-30px, 0); opacity: 0; } 5% { opacity: 1; }
+                       40%, 100% { transform: translate(230px, 70px); opacity: 0; } }
+
+/* Some people turn on "reduce motion" in their computer's settings
+   (moving things can make them feel sick). Respect that. */
+@media (prefers-reduced-motion: reduce) {
+  .choice .active-label i,
+  .scene-extra * {
+    animation: none !important;
+  }
+}
+
+/* ===== Picker hover: the card grows and shows the pet's world ===== */
+
+/* Without this, a growing card would stretch the others in its row too */
+.choices {
+  align-items: start;
+}
+
+/* The trait description is folded away (0 height, invisible) until hover.
+   "transition" animates the change instead of jumping. */
+.choice .trait-text {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  font-size: 0.7rem;
+  line-height: 1.3;
+  transition: max-height 0.35s ease, opacity 0.35s ease;
+}
+
+/* The scene behind the pet starts invisible and slightly small */
+.choice .scene {
+  opacity: 0;
+  transform: scale(0.85);
+  transform-origin: 100px 104px;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.choice .pet {
+  transition: width 0.35s ease, height 0.35s ease;
+}
+.choice .grow {
+  transition: transform 0.35s ease;
+}
+
+/* Hover (or keyboard focus on) an unlocked egg... */
+.choice:not(.locked):hover .pet,
+.choice:not(.locked):focus-visible .pet {
+  width: 130px;               /* ...the window gets bigger, pushing the card down */
+  height: 130px;
+}
+.choice:not(.locked):hover .pet .grow,
+.choice:not(.locked):focus-visible .pet .grow {
+  transform: scale(0.68);     /* ...the pet shrinks a bit so its world fits around it */
+}
+.choice:not(.locked):hover .scene,
+.choice:not(.locked):focus-visible .scene {
+  opacity: 1;                 /* ...its world fades in */
+  transform: scale(1);
+}
+.choice:not(.locked):hover .trait-text,
+.choice:not(.locked):focus-visible .trait-text {
+  max-height: 4em;            /* ...and the trait description unfolds */
+  opacity: 1;
+}
+
 /* ===== The streak ===== */
 .streak {
   display: inline-block;

@@ -38,6 +38,8 @@ function loadData() {
     pet: null, shelf: [], lastStudyDay: null, totalSessions: 0,
     streak: 0, bestStreak: 0,
     soundOn: true,             // pet sounds on or off
+    todayDate: null,           // which day todayCount is counting
+    todayCount: 0,             // how many sessions you've finished today (some traits use it)
   };
   const savedText = localStorage.getItem(SAVE_KEY);
   if (savedText === null) {
@@ -75,6 +77,7 @@ const choicesMythical = document.getElementById("choices-mythical");
 const choicesSecret = document.getElementById("choices-secret");
 const streakText = document.getElementById("streak");
 const petArea = document.getElementById("pet-area");
+const traitText = document.getElementById("trait");
 const soundButton = document.getElementById("sound-button");
 const changeEggButton = document.getElementById("change-egg-button");
 
@@ -117,10 +120,17 @@ function daysSince(dayString) {
 
 // ===== 5. The streak =====
 
-// Your streak right now. If you last studied today or yesterday it's still
-// going; if you missed a whole day, it's broken and back to 0.
+// The longest gap (in days) since you last studied that still keeps your
+// streak alive. Normally 1 (yesterday). Pets with the "forgive" trait
+// (Bear, Moss Golem) stretch it by a day or two.
+function longestGap() {
+  return 1 + forgivenDays();
+}
+
+// Your streak right now. If you last studied recently enough it's still
+// going; if you missed too many days, it's broken and back to 0.
 function currentStreak() {
-  if (data.lastStudyDay === null || daysSince(data.lastStudyDay) > 1) {
+  if (data.lastStudyDay === null || daysSince(data.lastStudyDay) > longestGap()) {
     return 0;
   }
   return data.streak;
@@ -129,10 +139,10 @@ function currentStreak() {
 // Called when you finish a focus session. Gives back a list of any
 // secret species that this session unlocked (usually an empty list).
 function updateStreak() {
-  if (data.lastStudyDay === null || daysSince(data.lastStudyDay) > 1) {
+  if (data.lastStudyDay === null || daysSince(data.lastStudyDay) > longestGap()) {
     data.streak = 1;                       // first day, or starting over
-  } else if (daysSince(data.lastStudyDay) === 1) {
-    data.streak = data.streak + 1;         // studied yesterday: keep it going
+  } else if (daysSince(data.lastStudyDay) >= 1) {
+    data.streak = data.streak + 1;         // studied recently: keep it going
   }
   // (If you already studied today, the streak doesn't change.)
 
@@ -217,7 +227,9 @@ function shinyColorChange(species) {
 // by the value of the code between the braces.
 // Shapes are drawn in order, so later ones appear in front of earlier ones.
 // "shiny = false" means: if you don't pass a second value, shiny is false.
-function buildPetSVG(species, shiny = false) {
+// withScene = true adds the species' little world behind it (from scenes.js),
+// shown in the egg picker when you hover over a pet.
+function buildPetSVG(species, shiny = false, withScene = false) {
   // Gradients and clip shapes need an id, and ids must be unique on the page.
   // The picker shows 12 drawings at once, so each drawing gets its own number.
   drawingCount = drawingCount + 1;
@@ -255,7 +267,19 @@ function buildPetSVG(species, shiny = false) {
   // Each species can choose its own shift with shinyHue; the default is 150 degrees.
   const shinyFilter = shiny ? `filter="url(#${id}-shiny)"` : "";
 
+  // The scene sits in a round "window", so it gets clipped to a circle
+  const scene = withScene && SCENES[species.id]
+    ? `<g class="scene" clip-path="url(#${id}-window)">${SCENES[species.id]}</g>`
+    : "";
+
+  // The scene's animated extra (fire, a pulsing moon...) goes IN FRONT of the
+  // pet, so it isn't hidden behind it. style.css decides when it shows.
+  const sceneExtra = withScene && SCENE_EXTRAS[species.id]
+    ? `<g class="scene scene-extra" clip-path="url(#${id}-window)">${SCENE_EXTRAS[species.id]}</g>`
+    : "";
+
   let drawing = `
+    ${scene}
     ${glow}
     <ellipse class="shadow" cx="100" cy="190" rx="54" ry="7" />
 
@@ -281,8 +305,9 @@ function buildPetSVG(species, shiny = false) {
         </g>
         <path d="${body}" fill="none" stroke="ink" />
 
-        <ellipse cx="74" cy="184" rx="15" ry="9" fill="${feet}" stroke="ink" />
-        <ellipse cx="126" cy="184" rx="15" ry="9" fill="${feet}" stroke="ink" />
+        ${species.noFeet ? "" : `
+          <ellipse cx="74" cy="184" rx="15" ry="9" fill="${feet}" stroke="ink" />
+          <ellipse cx="126" cy="184" rx="15" ry="9" fill="${feet}" stroke="ink" />`}
 
         <!-- Big shiny eyes (they blink), and narrow eyes for studying -->
         <g class="eyes-open">
@@ -322,13 +347,18 @@ function buildPetSVG(species, shiny = false) {
 
         <g class="top">${species.top || ""}</g>
       </g>
-    </g>`;
+    </g>
+    ${sceneExtra}`;
 
   // Swap the special outline words for real outline settings.
   // "/.../g" is a pattern that finds every match, not just the first.
   drawing = drawing
     .replace(/stroke="ink"/g, `stroke="${outline}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"`)
-    .replace(/stroke="ink-color"/g, `stroke="${outline}"`);
+    .replace(/stroke="ink-color"/g, `stroke="${outline}"`)
+    // Scene shapes use stroke="auto": an outline in a darker shade of their OWN fill
+    .replace(/fill="(#[0-9a-fA-F]{6})" stroke="auto"/g, function (match, color) {
+      return `fill="${color}" stroke="${mixColor(color, INK, 0.5)}" stroke-width="2.5" stroke-linejoin="round"`;
+    });
 
   // Give every "#rrggbb" fill a gradient: lighter at the top left, darker at
   // the bottom right. That is what makes the shapes look round.
@@ -353,6 +383,7 @@ function buildPetSVG(species, shiny = false) {
         <stop offset="100%" stop-color="${species.glow || "#ffffff"}" stop-opacity="0" />
       </radialGradient>
       <clipPath id="${id}-clip"><path d="${body}" /></clipPath>
+      <clipPath id="${id}-window"><circle cx="100" cy="104" r="96" /></clipPath>
       <filter id="${id}-blur"><feGaussianBlur stdDeviation="3" /></filter>
       <filter id="${id}-shiny" color-interpolation-filters="sRGB">${shinyColorChange(species)}</filter>
       <filter id="${id}-shadow" x="-30%" y="-30%" width="160%" height="160%">
@@ -477,7 +508,7 @@ function buildPicker() {
     button.className = "choice";
     const drawing = `
       <svg class="pet" viewBox="0 0 200 200" data-stage="teen" data-mood="happy" data-state="idle"
-           aria-hidden="true">${buildPetSVG(species)}</svg>`;
+           aria-hidden="true">${buildPetSVG(species, false, isUnlocked(species))}</svg>`;
 
     if (!isUnlocked(species)) {
       // Locked secret egg: a silhouette with what you need to unlock it.
@@ -495,10 +526,31 @@ function buildPicker() {
       } else if (species.type === "secret") {
         badge = `<small class="badge">Unlocked!</small>`;
       }
-      // Each button shows the pet as a Teen, so you can see what it grows into
+      // Each button shows the pet as a Teen, so you can see what it grows into,
+      // plus its trait name. Hovering shows the description and the pet's scene.
+      const trait = TRAITS[species.id];
       button.innerHTML = `${drawing}
         <span>${species.name}</span>
+        <small class="trait-name" style="${traitColors(trait)}">${trait.name}</small>
+        <small class="trait-text">${trait.text}</small>
         ${badge}`;
+      // Pets whose trait would help you right now get a shimmering border
+      // in their own colours (the colours are passed to the CSS here too)
+      button.style.cssText = traitColors(trait);
+      if (isTraitUsefulNow(trait)) {
+        button.classList.add("trait-active");
+        // Each letter goes in its own <i> with a number (--i), so the CSS can
+        // make them bob up one after another: a wave.
+        // [...text] splits a string into a list of its characters.
+        const letters = [..."✨ Active now"].map(function (letter, i) {
+          return `<i style="--i: ${i}">${letter === " " ? "&nbsp;" : letter}</i>`;
+        }).join("");
+        button.insertAdjacentHTML("afterbegin", `<small class="active-label">${letters}</small>`);
+      }
+      // Pets whose trait ALWAYS works play their scene's extra on every hover
+      if (!isTraitSituational(trait)) {
+        button.classList.add("trait-always");
+      }
       button.addEventListener("click", function () {
         pickSpecies(species);
       });
@@ -564,9 +616,17 @@ function getMood() {
     return "okay";
   }
   const days = daysSince(data.lastStudyDay);
-  if (days <= 0) return "happy";   // studied today
-  if (days === 1) return "okay";   // studied yesterday
-  return "sad";                    // two days or more
+  if (days <= 0) return "happy";             // studied today
+  if (days <= longestGap()) return "okay";   // studied yesterday (or within the forgiven days)
+  return "sad";                              // away too long
+}
+
+// Shows the pet's trait under its status, with "active now" if it applies right now.
+function showTrait() {
+  const trait = currentTrait();
+  const activeNow = isTraitUsefulNow(trait);
+  traitText.innerHTML = `<strong class="trait-name" style="${traitColors(trait)}">${trait.name}</strong> · ${trait.text}`
+    + (activeNow ? ` <span class="active">✓ active now</span>` : "");
 }
 
 // When set, this mood is shown instead of the normal one (e.g. after quitting).
@@ -620,6 +680,7 @@ function updatePet() {
 
   countText.textContent = data.totalSessions;
   showStreak();
+  showTrait();
 }
 
 // Makes the pet jump for a few seconds, then go back to the given state.
@@ -635,10 +696,27 @@ function celebrate(stateAfter) {
 function rewardFocusSession() {
   const oldStage = getStageIndex(data.pet.xp);
 
-  data.pet.xp = data.pet.xp + FOCUS_MINUTES;   // 1 XP per focused minute
+  // Facts the traits need, worked out BEFORE we change anything:
+  // how long you were away, and which session of the day this is.
+  const daysAway = data.lastStudyDay === null ? null : daysSince(data.lastStudyDay);
+  if (data.todayDate !== todayString()) {
+    data.todayDate = todayString();            // a new day: start counting again
+    data.todayCount = 0;
+  }
+  data.todayCount = data.todayCount + 1;
+
   data.totalSessions = data.totalSessions + 1;
   const unlocked = updateStreak();             // must run BEFORE lastStudyDay changes
   data.lastStudyDay = todayString();
+
+  // XP: 1 per focused minute, plus whatever the pet's trait adds
+  const baseXP = FOCUS_MINUTES;
+  const trait = currentTrait();
+  let bonusXP = 0;
+  for (const effect of trait.effects) {
+    bonusXP = bonusXP + effectBonus(effect, baseXP, { sessionOfDay: data.todayCount, daysAway: daysAway });
+  }
+  data.pet.xp = data.pet.xp + baseXP + bonusXP;
   saveData();
 
   const newStage = getStageIndex(data.pet.xp);
@@ -646,7 +724,8 @@ function rewardFocusSession() {
   if (newStage > oldStage && oldStage === 0) {
     // It hatched! Roll the dice: is it a rare shiny?
     const species = findSpecies(data.pet.species);
-    data.pet.shiny = Math.random() < SHINY_CHANCE;
+    // (Some traits, like Lucky Foot, make shinies more likely.)
+    data.pet.shiny = Math.random() < SHINY_CHANCE * shinyMultiplier();
     saveData();
     pet.innerHTML = buildPetSVG(species, data.pet.shiny);   // redraw (shiny or not)
 
@@ -665,7 +744,12 @@ function rewardFocusSession() {
   } else if (newStage > oldStage) {
     message.textContent = data.pet.name + " grew into a " + STAGES[newStage].name + "!";
   } else {
-    message.textContent = "+" + FOCUS_MINUTES + " XP! " + data.pet.name + " is proud of you. Take a break.";
+    message.textContent = "+" + baseXP + " XP! " + data.pet.name + " is proud of you. Take a break.";
+  }
+
+  // Call out any trait bonus
+  if (bonusXP > 0) {
+    message.textContent += " ⭐ +" + bonusXP + " bonus XP from " + trait.name + "!";
   }
 
   // Tell them about any secret egg they just unlocked

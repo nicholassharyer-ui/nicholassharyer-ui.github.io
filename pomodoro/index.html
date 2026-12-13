@@ -61,6 +61,8 @@
           <button class="small-button" id="change-egg-button">Change egg</button>
         </p>
         <p class="pet-status" id="pet-status">Egg</p>
+        <!-- The pet's trait (from traits.js) -->
+        <p class="trait" id="trait"></p>
 
         <!-- The XP bar: an empty track with a coloured fill inside.
              JavaScript sets the fill's width, e.g. 40% full. -->
@@ -110,6 +112,8 @@
   <!-- species.js must load first: script.js uses the SPECIES list it creates -->
   <script src="species.js"></script>
   <script src="sounds.js"></script>
+  <script src="traits.js"></script>
+  <script src="scenes.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
