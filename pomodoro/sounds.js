@@ -139,6 +139,18 @@ const SOUNDS = {
     tone({ pitches: [[0, 340], [0.08, 560], [0.2, 380]], wave: "square", muffle: 1200, start: 0.35, volume: 0.07 });
   },
 
+  // NEW (2026-12-12)
+  hedgehog() {   // little sniffly snuffles, then a squeak
+    for (let i = 0; i < 3; i++) {
+      noise({ length: 0.07, start: i * 0.12, from: 2600, to: 1500, kind: "bandpass", volume: 0.12 });
+    }
+    tone({ pitches: [[0, 900], [0.08, 1250]], start: 0.42, volume: 0.06 });
+  },
+  frog() {       // a two-part "rib-bit"
+    tone({ pitches: [[0, 250], [0.08, 320]], wave: "square", muffle: 900, volume: 0.08 });
+    tone({ pitches: [[0, 300], [0.1, 390]], wave: "square", muffle: 900, start: 0.17, volume: 0.08 });
+  },
+
   // --- Mythical creatures ---
   dragon() {     // a small (but fierce) roar
     noise({ length: 0.7, from: 1500, to: 200, volume: 0.25 });
@@ -201,6 +213,32 @@ const SOUNDS = {
     tone({ pitches: [[0, 520], [0.15, 300]], wave: "triangle", volume: 0.15 });
     tone({ pitches: [[0, 400], [0.06, 700]], start: 0.22, volume: 0.07 });
     tone({ pitches: [[0, 500], [0.06, 850]], start: 0.32, volume: 0.06 });
+  },
+
+  // --- NEW (2026-12-12): Six more mythical creatures ---
+  fairy() {      // two twinkly sparkle runs
+    chime(0, 0.06);
+    chime(0.2, 0.04);
+  },
+  wisp() {       // an airy whoosh with a shimmering note
+    noise({ length: 0.6, from: 600, to: 2400, kind: "bandpass", volume: 0.08 });
+    tone({ pitches: [[0, 1400], [0.5, 1800]], wobble: 20, start: 0.1, volume: 0.04 });
+  },
+  owlbear() {    // a hoot that turns into a growl
+    tone({ pitches: [[0, 420], [0.25, 380]], wobble: 6, volume: 0.12 });
+    noise({ length: 0.35, start: 0.32, from: 320, to: 140, volume: 0.18 });
+  },
+  mimic() {      // a creaky lid, then CHOMP CHOMP
+    noise({ length: 0.3, from: 800, to: 1600, kind: "bandpass", volume: 0.08 });
+    noise({ length: 0.08, start: 0.38, from: 2000, to: 400, volume: 0.25 });
+    noise({ length: 0.08, start: 0.52, from: 2000, to: 400, volume: 0.25 });
+  },
+  tanuki() {     // "pon pon!": a drum on its tummy
+    tone({ pitches: [[0, 180], [0.12, 110]], volume: 0.2 });
+    tone({ pitches: [[0, 200], [0.12, 120]], start: 0.2, volume: 0.2 });
+  },
+  nessie() {     // a long, low call across the lake
+    tone({ pitches: [[0, 180], [0.5, 320], [0.9, 220]], wave: "triangle", wobble: 6, volume: 0.12 });
   },
 
   // --- NEW (2026-12-12): Seasonal creatures ---

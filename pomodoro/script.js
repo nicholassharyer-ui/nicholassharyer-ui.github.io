@@ -501,6 +501,7 @@ collectionButton.addEventListener("click", function () {
   collection.hidden = !collection.hidden;
   // NEW (2026-12-12): only one drawer open at a time, and the open one's button lights up
   wardrobe.hidden = true;
+  historyDrawer.hidden = true;   // NEW (2026-12-12): the History drawer too (history.js)
   showOpenDrawer();
   if (!collection.hidden) {
     buildCollection();
@@ -569,6 +570,7 @@ function buildWardrobe() {
 wardrobeButton.addEventListener("click", function () {
   wardrobe.hidden = !wardrobe.hidden;
   collection.hidden = true;   // NEW (2026-12-12): only one drawer open at a time
+  historyDrawer.hidden = true; // NEW (2026-12-12)
   showOpenDrawer();           // NEW (2026-12-12)
   if (!wardrobe.hidden) {
     buildWardrobe();
@@ -580,6 +582,7 @@ wardrobeButton.addEventListener("click", function () {
 function showOpenDrawer() {
   collectionButton.classList.toggle("open", !collection.hidden);
   wardrobeButton.classList.toggle("open", !wardrobe.hidden);
+  historyButton.classList.toggle("open", !historyDrawer.hidden);   // NEW (2026-12-12)
 }
 
 // Moves a Graduate to the shelf and opens the egg picker for a new one.
@@ -734,7 +737,8 @@ function pickSpecies(species) {
     data.pet.species = species.id;
   }
   saveData();
-  pet.innerHTML = buildPetSVG(species);
+  // CHANGED (2026-12-12): drawCurrentPet also switches the page to this pet's colours
+  drawCurrentPet();
   showPicker(false);
   message.textContent = "You picked a " + species.name + " egg! Finish a "
     + FOCUS_MINUTES + " minute focus session to hatch it.";
@@ -883,6 +887,7 @@ function rewardFocusSession() {
     bonusXP = bonusXP + effectBonus(effect, baseXP, { sessionOfDay: data.todayCount, daysAway: daysAway });
   }
   data.pet.xp = data.pet.xp + baseXP + bonusXP;
+  recordSession(baseXP + bonusXP);             // NEW (2026-12-12): add it to your history (history.js)
   recordHabit(data.pet);                       // NEW (2026-12-12): remember when you studied
   saveData();
 

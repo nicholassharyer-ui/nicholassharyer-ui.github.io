@@ -1407,3 +1407,195 @@ footer a {
   padding: 11px 24px;
   font-size: 1rem;
 }
+
+/* ===== NEW (2026-12-12): Task history =====
+   Styled like a study journal: handwritten ink-blue tasks (Patrick Hand) on
+   lined notebook paper, with rounded Fredoka headings in deep navy. */
+#history-button::before { content: "🗒️ "; }
+
+/* The "What are you studying?" box: a line on notebook paper */
+.task-box {
+  display: block;
+  max-width: 300px;
+  margin: 4px auto 18px;
+  text-align: left;
+}
+.task-label {
+  display: block;
+  margin-bottom: 2px;
+  color: #2f4a7a;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+#task-input {
+  width: 100%;
+  padding: 4px 2px;
+  border: none;
+  border-bottom: 2px dashed #b9c7e0;
+  background: transparent;
+  color: #2f4a7a;
+  font-family: "Patrick Hand", cursive;
+  font-size: 1.2rem;
+  outline: none;
+}
+#task-input::placeholder {
+  color: #9aa8c4;
+}
+#task-input:focus {
+  border-bottom-style: solid;
+  border-bottom-color: #2f4a7a;
+}
+
+.history .history-heading {
+  margin: 0 0 16px;
+  color: #2f4a7a;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 1.4rem;
+  text-align: left;
+}
+
+/* The three totals */
+.history-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.history-stat {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 8px;
+  border: 2px solid #dbe3f2;
+  border-radius: 16px;
+  background: #f4f7fd;
+}
+.history-stat b {
+  color: #2f4a7a;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 1.8rem;
+  line-height: 1.1;
+}
+.history-stat span {
+  color: #4a5a7a;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 0.85rem;
+}
+.history-stat small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+/* The 7-day bar chart: one bar per day, standing on a shared baseline */
+.history-subheading {
+  margin: 22px 0 8px;
+  color: #4a5a7a;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 0.85rem;
+  text-align: left;
+}
+.history-chart {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;                          /* a thin gap between bars */
+  align-items: end;
+  height: 130px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #dbe3f2;  /* the baseline */
+}
+.bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  cursor: default;
+}
+.bar {
+  width: min(28px, 70%);
+  /* at least a sliver, so empty days still show where they are */
+  height: max(3px, calc(var(--h) * 88px));
+  border-radius: 4px 4px 0 0;        /* rounded top, flat on the baseline */
+  background: color-mix(in srgb, var(--pet1) 45%, #dbe3f2);
+  transition: filter 0.15s;
+}
+.bar-col.today .bar {
+  background: var(--pet1);
+}
+.bar-col:hover .bar {
+  filter: brightness(0.9);
+}
+.bar-value {
+  min-height: 1.2em;
+  color: #2f4a7a;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.bar-day {
+  margin-top: 4px;
+  color: #4a5a7a;
+  font-size: 0.75rem;
+}
+.bar-col.today .bar-day {
+  font-weight: 700;
+}
+
+/* The list of sessions, on lined notebook paper */
+.history-list {
+  margin-top: 20px;
+  text-align: left;
+}
+.history-day {
+  margin: 18px 0 4px;
+  color: #2f4a7a;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 1.05rem;
+}
+.history-day small {
+  color: var(--muted);
+  font-family: system-ui, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+.history-list ul {
+  margin: 0;
+  padding: 0 12px;
+  list-style: none;
+  border-left: 3px solid #f3b8b8;    /* the red margin line of a notebook */
+}
+.history-list li {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid #e3eaf6;  /* a ruled notebook line under each session */
+}
+.history-time {
+  color: #7a8aa8;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.history-task {
+  color: #2f4a7a;
+  font-family: "Patrick Hand", cursive;
+  font-size: 1.2rem;
+}
+.history-pet {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.history-empty {
+  color: #4a5a7a;
+  font-family: "Patrick Hand", cursive;
+  font-size: 1.15rem;
+}
+
+@media (max-width: 520px) {
+  .history-pet {
+    margin-left: 0;
+    width: 100%;
+  }
+}

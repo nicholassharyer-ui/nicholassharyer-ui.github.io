@@ -9,7 +9,7 @@
   <title>Pomodoro Timer | Nicholas Sharyer</title>
   <!-- "../" means "go up one folder". We reuse the main site's stylesheet
        so the colours and buttons match, then add a few timer-only styles. -->
-  <!-- NEW (2026-12-12): "?v=7" is a version number. Browsers keep saved copies of
+  <!-- NEW (2026-12-12): "?v=9" is a version number. Browsers keep saved copies of
        files; changing the number makes them download the new version right away.
        Raise it (v=2, v=3...) whenever you update the CSS or JavaScript files. -->
   <!-- NEW (2026-12-12): the rounded "Fredoka" font from Google Fonts, used for seasonal eggs.
@@ -18,8 +18,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Patrick+Hand&display=swap">
-  <link rel="stylesheet" href="../style.css?v=7">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="../style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=9">
 </head>
 
 <body>
@@ -125,6 +125,12 @@
           </div>
         </div>
 
+        <!-- NEW (2026-12-12): what you're working on. It's saved with each finished session. -->
+        <label class="task-box">
+          <span class="task-label">What are you studying?</span>
+          <input type="text" id="task-input" maxlength="60" placeholder="e.g. Chapter 3 notes" autocomplete="off">
+        </label>
+
         <div class="links">
           <!-- The same button switches between "Start" and "Pause" -->
           <button class="button" id="start-button">Start</button>
@@ -139,6 +145,8 @@
           <!-- NEW (2026-12-12): opens the Wardrobe of accessories -->
           <button class="small-button collection-button" id="wardrobe-button">Wardrobe</button>
           <!-- Turns pet sounds on and off. JavaScript sets the text. -->
+          <!-- NEW (2026-12-12): opens your study history -->
+          <button class="small-button collection-button" id="history-button">History</button>
           <button class="small-button collection-button" id="sound-button">Sound</button>
           <!-- NEW (2026-12-12): makes a picture of your pet and stats to share (share.js) -->
           <button class="small-button collection-button" id="share-button">Share card</button>
@@ -155,6 +163,15 @@
       <!-- ===== The collection =====
            Every species: in colour once you've raised one to Graduate,
            a mystery silhouette until then. Hidden until you click "Collection". -->
+
+      <!-- NEW (2026-12-12): your study history (history.js fills it in) -->
+      <section class="collection history" id="history" hidden>
+        <h2 class="history-heading">Study history</h2>
+        <div class="history-stats" id="history-stats"></div>
+        <p class="history-subheading">Sessions in the last 7 days</p>
+        <div class="history-chart" id="history-chart"></div>
+        <div class="history-list" id="history-list"></div>
+      </section>
 
       <section class="collection" id="collection" hidden>
         <h2>My collection</h2>
@@ -184,20 +201,22 @@
   </footer>
 
   <!-- species.js must load first: script.js uses the SPECIES list it creates -->
-  <script src="species.js?v=7"></script>
-  <script src="sounds.js?v=7"></script>
-  <script src="traits.js?v=7"></script>
-  <script src="scenes.js?v=7"></script>
+  <script src="species.js?v=9"></script>
+  <script src="sounds.js?v=9"></script>
+  <script src="traits.js?v=9"></script>
+  <script src="scenes.js?v=9"></script>
   <!-- NEW (2026-12-12): branching evolution paths -->
-  <script src="evolution.js?v=7"></script>
+  <script src="evolution.js?v=9"></script>
   <!-- NEW (2026-12-12): accessories you earn by studying -->
-  <script src="accessories.js?v=7"></script>
+  <script src="accessories.js?v=9"></script>
   <!-- NEW (2026-12-12): speech bubbles -->
-  <script src="speech.js?v=7"></script>
+  <script src="speech.js?v=9"></script>
   <!-- NEW (2026-12-12): the cozy study room -->
-  <script src="room.js?v=7"></script>
-  <script src="script.js?v=7"></script>
+  <script src="room.js?v=9"></script>
+  <script src="script.js?v=9"></script>
   <!-- NEW (2026-12-12): the share card (uses things script.js sets up, so it loads after it) -->
-  <script src="share.js?v=7"></script>
+  <script src="share.js?v=9"></script>
+  <!-- NEW (2026-12-12): task history -->
+  <script src="history.js?v=9"></script>
 </body>
 </html>

@@ -10,6 +10,9 @@ const PET_SOUNDS = {
   jackalope: "Boing!", griffin: "Skree!", yeti: "Hooo!", ghost: "Boo~", slime: "Blorp!",
   thunderbird: "Kraa!", mandrake: "Eep!", imp: "Hehe!", kappa: "Kwa!",
   reindeer: "Jingle!", lamb: "Baa~", crab: "Click-clack!", pumpkin: "Ooo~",
+  // NEW (2026-12-12)
+  hedgehog: "Snuffle!", frog: "Ribbit!", fairy: "Tinkle~✨", wisp: "Whoosh~", owlbear: "Hoo-grr!",
+  mimic: "Chomp!", tanuki: "Pon!", nessie: "Mrooo~",
   moonmoth: "Flutter~", cloudwhale: "Wooo~", mossgolem: "Rumble.", galaxycat: "Mew~✨",
 };
 

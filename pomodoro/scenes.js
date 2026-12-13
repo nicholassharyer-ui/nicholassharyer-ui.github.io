@@ -108,6 +108,17 @@ const SCENES = {
     <polygon points="204,168 186,104 166,116 148,168" fill="#e8f6ff" stroke="auto" />
     ${ground("#dff1fb")}`,
 
+  // NEW (2026-12-12)
+  // A garden with a toadstool, in autumn
+  hedgehog: `${sky("#ffe9cc")} ${cloud(150, 40)} ${mushroom(28, 30, "#d9473f")} ${ground("#9ccf6a")}
+    <ellipse cx="160" cy="172" rx="9" ry="5" transform="rotate(20 160 172)" fill="#e0782f" stroke="auto" />
+    <ellipse cx="178" cy="180" rx="9" ry="5" transform="rotate(-25 178 180)" fill="#d9a13a" stroke="auto" />`,
+  // A pond with lily pads and a lotus flower
+  frog: `${sky("#d8f0ff")} ${cloud(50, 36)} ${ground("#7ac4e0")}
+    <path d="M24 178 a16 6 0 1 1 6 4 L40 178 Z" fill="#5fae5a" stroke="auto" />
+    <path d="M150 172 a18 7 0 1 1 8 4 L168 172 Z" fill="#6fb05a" stroke="auto" />
+    <g fill="#ff9ac8" stroke="auto"><circle cx="166" cy="164" r="5" /><circle cx="160" cy="166" r="4" /><circle cx="172" cy="166" r="4" /></g>`,
+
   // --- Mythical creatures ---
   dragon: `${sky("#ffe6c7")} ${cloud(100, 26)}
     <rect x="44" y="110" width="112" height="60" fill="#a9a4b6" stroke="auto" />
@@ -218,6 +229,37 @@ const SCENES = {
     ${ground("#7ac4e0")}
     <ellipse cx="40" cy="178" rx="16" ry="5" fill="#5fae5a" stroke="auto" />
     <ellipse cx="164" cy="174" rx="18" ry="7" transform="rotate(-15 164 174)" fill="#6fb05a" stroke="auto" />`,
+
+  // --- NEW (2026-12-12): Six more mythical creatures ---
+  // An enchanted forest with glowing toadstools
+  fairy: `${sky("#e8dcff")} ${stars([[30, 30], [70, 50], [130, 24], [170, 44]], "#ffffff")}
+    ${mushroom(30, 34, "#b48ae0")} ${mushroom(172, 24, "#ff9ac8")} ${ground("#8fcb84")}`,
+  // A misty swamp at night
+  wisp: `${sky("#1f2a4a")} ${stars([[40, 24], [90, 40], [150, 20], [178, 54]])}
+    ${pine(24, 100, "#1f3a33")} ${pine(178, 80, "#1f3a33")} ${ground("#2f4a3a")}
+    <ellipse cx="100" cy="160" rx="110" ry="14" fill="#ffffff" opacity="0.18" />`,
+  // A forest under the moon
+  owlbear: `${sky("#2c3566")} ${orb(160, 48, 14, "#f4f1dc")}
+    ${pine(26, 110, "#2f5a3a")} ${pine(178, 90, "#2f5a3a")} ${ground("#4a6a3a")}`,
+  // A dungeon with a torch and a pile of gold
+  mimic: `${sky("#4a4058")}
+    <g stroke="#3a3248" stroke-width="2" fill="none">
+      <path d="M0 40 H200 M0 80 H200 M0 120 H200 M40 0 V40 M120 0 V40 M80 40 V80 M160 40 V80 M40 80 V120 M120 80 V120" />
+    </g>
+    <rect x="25" y="78" width="6" height="34" fill="#6b4a34" stroke="auto" />
+    ${flame(28, 74, 0.8, "#ffb347")} ${ground("#6b5a4a")}
+    <g fill="#f2c94c" stroke="auto">
+      <ellipse cx="160" cy="172" rx="10" ry="5" /><ellipse cx="176" cy="178" rx="10" ry="5" /><ellipse cx="34" cy="180" rx="9" ry="4.5" />
+    </g>`,
+  // A shrine gate at sunset
+  tanuki: `${sky("#ffe0d0")} ${orb(150, 50, 16, "#ff8a5a")}
+    <rect x="18" y="92" width="8" height="74" fill="#d9473f" stroke="auto" />
+    <rect x="48" y="92" width="8" height="74" fill="#d9473f" stroke="auto" />
+    <rect x="8" y="84" width="58" height="9" rx="3" fill="#d9473f" stroke="auto" />
+    <rect x="14" y="102" width="46" height="6" fill="#d9473f" stroke="auto" />
+    ${ground("#c9a070")}`,
+  // A Scottish loch with mountains behind
+  nessie: `${sky("#cfe3ee")} ${cloud(150, 30)} ${mountains("#7a8fa0")} ${ground("#3f7a9a")}`,
 
   // --- NEW (2026-12-12): Seasonal creatures ---
   // A snowy night with a decorated tree and presents
@@ -340,6 +382,15 @@ const SCENE_EXTRAS = {
 
   penguin: `${pulseGlow(160, 56, 28, "#ffd0a0")}`,
 
+  // NEW (2026-12-12)
+  // Autumn leaves drift down onto the garden
+  hedgehog: [30, 70, 150, 184].map((x, i) => `<g class="x-fall" ${delay(i, 0.8)}>
+      <ellipse cx="${x}" cy="40" rx="5" ry="3" fill="${i % 2 ? "#e0782f" : "#d9a13a"}" /></g>`).join(""),
+  // Ripples spread around the lily pads
+  frog: [[40, 178], [166, 172]].map(([x, y], i) =>
+    `<ellipse class="x-ripple" ${delay(i, 1.1)} cx="${x}" cy="${y}" rx="18" ry="6"
+              stroke="#ffffff" stroke-width="2" fill="none" />`).join(""),
+
   // --- Mythical creatures ---
   // Puffs of fire leave its mouth and grow as they fly off to the side
   dragon: [0, 1, 2].map(i => `<g class="x-breath" ${delay(i, 0.45)}>
@@ -398,6 +449,23 @@ const SCENE_EXTRAS = {
   // Ripples spread across the pond
   kappa: [[40, 180], [164, 176]].map(([x, y], i) =>
     `<ellipse class="x-ripple" ${delay(i, 1.1)} cx="${x}" cy="${y}" rx="18" ry="6"
+              stroke="#ffffff" stroke-width="2" fill="none" />`).join(""),
+
+  // --- NEW (2026-12-12): Six more mythical creatures ---
+  // Sparkles twinkle around the toadstools
+  fairy: twinkles([[24, 120], [176, 132], [40, 70], [160, 64], [100, 30]], "#ffd84d"),
+  // Little blue lights float up from the swamp
+  wisp: risers([[30, 168], [62, 178], [140, 176], [172, 166]], "#9fe0ff", 3),
+  // The moon glows and the stars twinkle
+  owlbear: pulseGlow(160, 48, 24, "#fff6d0") + twinkles([[40, 30], [96, 20], [124, 52]], "#fff6c2"),
+  // The torch flickers and the gold glints
+  mimic: `<g class="x-flicker">${flame(28, 74, 0.8, "#ffd06b")}</g>` + twinkles([[150, 168], [176, 176], [34, 180]], "#fff2a8"),
+  // Leaves drift down past the shrine gate
+  tanuki: [60, 120, 160, 186].map((x, i) => `<g class="x-fall" ${delay(i, 0.9)}>
+      <ellipse cx="${x}" cy="30" rx="5" ry="3" fill="#6fbf5a" /></g>`).join(""),
+  // Rings spread across the loch
+  nessie: [[30, 178], [170, 176], [100, 190]].map(([x, y], i) =>
+    `<ellipse class="x-ripple" ${delay(i, 0.9)} cx="${x}" cy="${y}" rx="18" ry="5"
               stroke="#ffffff" stroke-width="2" fill="none" />`).join(""),
 
   // --- NEW (2026-12-12): Seasonal creatures ---

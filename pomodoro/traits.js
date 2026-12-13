@@ -37,6 +37,12 @@ const TRAITS = {
   bear:      { colors: ["#6b4226", "#3e5a7a"], name: "Hibernate", text: "Your streak and mood forgive 1 missed day",
                effects: [{ kind: "forgive", days: 1 }] },
 
+  // NEW (2026-12-12)
+  hedgehog:  { colors: ["#8a5a2b", "#c0392b"], name: "Midweek Hustle", text: "+40% XP on Wednesdays",
+               effects: [{ kind: "days", days: [3], bonus: 0.4 }] },
+  frog:      { colors: ["#2f8a3a", "#1f7a8c"], name: "Monday Leap", text: "+35% XP on Mondays",
+               effects: [{ kind: "days", days: [1], bonus: 0.35 }] },
+
   // --- Mythical creatures ---
   spiritfox: { colors: ["#7b4fd0", "#d9473f"], name: "Twilight", text: "+25% XP for sessions finished 5–9 pm",
                effects: [{ kind: "hours", from: 17, to: 21, bonus: 0.25 }] },
@@ -66,6 +72,20 @@ const TRAITS = {
                effects: [{ kind: "lucky", chance: 0.2 }] },
   kappa:     { colors: ["#2f8a6a", "#2b7fb0"], name: "Second Wind", text: "+40% XP on your 2nd session of the day",
                effects: [{ kind: "nthToday", exactly: 2, bonus: 0.4 }] },
+
+  // --- NEW (2026-12-12): Six more mythical creatures ---
+  fairy:     { colors: ["#c2458a", "#7b61ff"], name: "Pixie Dust", text: "2× more likely to hatch shiny, and 10% chance of double XP",
+               effects: [{ kind: "shinyLuck", times: 2 }, { kind: "lucky", chance: 0.1 }] },
+  wisp:      { colors: ["#1f7ab8", "#3a9ac8"], name: "Midsummer Glow", text: "+25% XP in June, July and August",
+               effects: [{ kind: "months", months: [5, 6, 7], bonus: 0.25 }] },
+  owlbear:   { colors: ["#6b4226", "#2c3566"], name: "Night Den", text: "+15% XP for sessions finished 9 pm–4 am, and your streak forgives 1 missed day",
+               effects: [{ kind: "hours", from: 21, to: 4, bonus: 0.15 }, { kind: "forgive", days: 1 }] },
+  mimic:     { colors: ["#b8860b", "#a0522d"], name: "Surprise!", text: "30% chance of double XP",
+               effects: [{ kind: "lucky", chance: 0.3 }] },
+  tanuki:    { colors: ["#4f8a3a", "#8a5a2b"], name: "Lazy Sunday", text: "+40% XP on Sundays",
+               effects: [{ kind: "days", days: [0], bonus: 0.4 }] },
+  nessie:    { colors: ["#2f6b5e", "#1f5f99"], name: "Hidden Depths", text: "+50% XP on your 4th session of the day and after",
+               effects: [{ kind: "nthToday", from: 4, bonus: 0.5 }] },
 
   // --- NEW (2026-12-12): Seasonal creatures ---
   reindeer:  { colors: ["#c62828", "#2f7a4a"], name: "Gift Giver", text: "25% chance of double XP",

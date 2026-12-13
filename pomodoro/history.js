@@ -1,0 +1,158 @@
+// NEW (2026-12-12): Task history.
+//
+// Before a session you can type what you're working on ("Chapter 3 notes").
+// Every finished focus session is saved in data.history, with its day, time,
+// task, the pet you studied with and the XP it earned. The History drawer shows:
+//   - totals for today, the last 7 days and all time,
+//   - a small bar chart of sessions per day for the last week,
+//   - every session, grouped by day, newest first.
+
+const taskInput = document.getElementById("task-input");
+const historyButton = document.getElementById("history-button");
+const historyDrawer = document.getElementById("history");
+const historyStats = document.getElementById("history-stats");
+const historyChart = document.getElementById("history-chart");
+const historyList = document.getElementById("history-list");
+
+const MAX_HISTORY = 1000;   // keep the save small: only the latest 1000 sessions
+
+// Older saves don't have these yet
+if (!Array.isArray(data.history)) {
+  data.history = [];
+}
+if (typeof data.currentTask !== "string") {
+  data.currentTask = "";
+}
+
+// The task box remembers what you typed, even after a reload
+taskInput.value = data.currentTask;
+taskInput.addEventListener("input", function () {
+  data.currentTask = taskInput.value;
+  saveData();
+});
+
+// Called by rewardFocusSession (script.js) when a focus session is finished.
+function recordSession(xpEarned) {
+  const now = new Date();
+  data.history.push({
+    day: todayString(),
+    time: String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0"),
+    task: data.currentTask.trim(),
+    species: data.pet.species,
+    name: data.pet.name,
+    minutes: FOCUS_MINUTES,
+    xp: xpEarned,
+  });
+  // Too many? Remove the oldest ones from the front of the list
+  while (data.history.length > MAX_HISTORY) {
+    data.history.shift();
+  }
+  if (!historyDrawer.hidden) {
+    buildHistory();   // the drawer is open: show the new session straight away
+  }
+}
+
+// Turns minutes into friendly text: 50 -> "50 min", 125 -> "2 h 5 min"
+function formatMinutes(minutes) {
+  if (minutes < 60) {
+    return minutes + " min";
+  }
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return hours + " h" + (rest > 0 ? " " + rest + " min" : "");
+}
+
+// The day N days ago, written like todayString(): "2026-12-10"
+function dayStringDaysAgo(n) {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+// "Today", "Yesterday", or a date like "Wed 9 Dec"
+function dayTitle(day) {
+  const ago = daysSince(day);
+  if (ago === 0) return "Today";
+  if (ago === 1) return "Yesterday";
+  return new Date(day + "T00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+}
+
+// Makes text safe to put inside HTML (so a task like "<b>" shows as typed)
+function escapeHTML(text) {
+  const div = document.createElement("div");
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function buildHistory() {
+  const history = data.history;
+
+  // --- 1. The three totals ---
+  const today = history.filter(s => s.day === todayString());
+  const week = history.filter(s => daysSince(s.day) < 7);
+  const sum = list => list.reduce((total, s) => total + s.minutes, 0);   // adds up the minutes
+  historyStats.innerHTML = `
+    <div class="history-stat"><b>${today.length}</b><span>today</span><small>${formatMinutes(sum(today))}</small></div>
+    <div class="history-stat"><b>${week.length}</b><span>last 7 days</span><small>${formatMinutes(sum(week))}</small></div>
+    <div class="history-stat"><b>${data.totalSessions}</b><span>all time</span><small>${formatMinutes(data.totalSessions * FOCUS_MINUTES)}</small></div>`;
+
+  // --- 2. The bar chart: sessions on each of the last 7 days ---
+  const days = [];
+  for (let n = 6; n >= 0; n--) {
+    const day = dayStringDaysAgo(n);
+    days.push({ day: day, count: history.filter(s => s.day === day).length });
+  }
+  const most = Math.max(1, ...days.map(d => d.count));   // the tallest bar
+  historyChart.innerHTML = days.map(function (d) {
+    const label = new Date(d.day + "T00:00").toLocaleDateString(undefined, { weekday: "short" });
+    const isToday = d.day === todayString();
+    const tip = dayTitle(d.day) + ": " + d.count + (d.count === 1 ? " session" : " sessions")
+      + " · " + formatMinutes(d.count * FOCUS_MINUTES);
+    // --h is the bar's height as a fraction of the tallest one
+    return `<div class="bar-col${isToday ? " today" : ""}" title="${tip}" aria-label="${tip}" role="img">
+        <span class="bar-value">${isToday || d.count === most ? d.count : ""}</span>
+        <div class="bar" style="--h:${d.count / most}"></div>
+        <span class="bar-day">${isToday ? "Today" : label}</span>
+      </div>`;
+  }).join("");
+
+  // --- 3. Every session, grouped by day, newest first ---
+  if (history.length === 0) {
+    historyList.innerHTML = `<p class="history-empty">No sessions yet. Type what you're working on,
+      press Start, and your finished sessions will show up here.</p>`;
+    return;
+  }
+  let html = "";
+  let currentDay = null;
+  // slice() makes a copy, so sorting doesn't change the saved list itself.
+  // Sort newest first: compare "day time" text like "2026-12-12 14:05" (later = bigger)
+  const newestFirst = history.slice().sort((a, b) => (b.day + " " + b.time).localeCompare(a.day + " " + a.time));
+  for (const s of newestFirst) {
+    if (s.day !== currentDay) {
+      if (currentDay !== null) {
+        html += "</ul>";
+      }
+      currentDay = s.day;
+      const dayCount = history.filter(x => x.day === s.day).length;
+      html += `<h3 class="history-day">${dayTitle(s.day)} <small>${dayCount} ${dayCount === 1 ? "session" : "sessions"}</small></h3><ul>`;
+    }
+    const species = findSpecies(s.species);
+    html += `<li>
+        <span class="history-time">${s.time}</span>
+        <span class="history-task">${s.task ? escapeHTML(s.task) : "Focus session"}</span>
+        <span class="history-pet">with ${escapeHTML(s.name)} the ${species ? species.name : "pet"} · +${s.xp} XP</span>
+      </li>`;
+  }
+  historyList.innerHTML = html + "</ul>";
+}
+
+historyButton.addEventListener("click", function () {
+  historyDrawer.hidden = !historyDrawer.hidden;
+  collection.hidden = true;   // only one drawer open at a time
+  wardrobe.hidden = true;
+  showOpenDrawer();
+  if (!historyDrawer.hidden) {
+    buildHistory();
+    historyDrawer.scrollIntoView({ behavior: "smooth" });
+  }
+});

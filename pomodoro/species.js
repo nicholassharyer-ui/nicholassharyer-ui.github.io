@@ -64,6 +64,19 @@ const FOX_TAIL = "M140 168 C178 172 194 138 186 106 C182 90 168 82 160 92 C170 1
 const FOX_TIP = "M186 106 C182 90 168 82 160 92 C165 100 168 110 168 118 C176 114 182 110 186 106 Z";
 const FOX_MASK = "M48 130 C64 116 86 120 100 134 C114 120 136 116 152 130 C152 164 128 180 100 180 C72 180 48 164 48 130 Z";
 
+// NEW (2026-12-12): a ring of spikes around the top of the head (for the Hedgehog).
+// Goes round the circle centred on (cx, cy), from angle "from" to "to" in degrees,
+// switching between the inner and outer size to make the points.
+function spikeRing(cx, cy, inner, outer, from, to, count) {
+  const points = [];
+  for (let i = 0; i <= count * 2; i++) {
+    const angle = (from + (to - from) * i / (count * 2)) * Math.PI / 180;
+    const r = i % 2 === 0 ? inner : outer;
+    points.push((cx + r * Math.cos(angle)).toFixed(1) + "," + (cy + r * Math.sin(angle)).toFixed(1));
+  }
+  return points.join(" ");
+}
+
 const SPECIES = [
   // ===== Real animals =====
   {
@@ -175,6 +188,38 @@ const SPECIES = [
       <path d="M56 112 C56 86 84 84 100 98 C116 84 144 86 144 112 C150 150 128 182 100 182 C72 182 50 150 56 112 Z"
             fill="#fffaf4" />`,
     face: `<path d="M92 122 L108 122 L100 132 Z" fill="#f2a93b" stroke="ink" />`,
+  },
+  // NEW (2026-12-12): Hedgehog. Its spikes grow in at the Kid stage.
+  {
+    id: "hedgehog", name: "Hedgehog", type: "real", shape: "round",
+    body: "#e2c39a", feet: "#8a5a3a",
+    egg: { shell: "#f6ead8", spots: "#7a5232" },
+    ears: `
+      <polygon points="${spikeRing(100, 132, 60, 86, 196, 344, 9)}" fill="#7a5232" stroke="ink" stroke-linejoin="round" />
+      <circle cx="60" cy="84" r="10" fill="#e2c39a" stroke="ink" />
+      <circle cx="140" cy="84" r="10" fill="#e2c39a" stroke="ink" />`,
+    back: `<polygon points="${spikeRing(100, 140, 62, 84, 150, 200, 3)} ${spikeRing(100, 140, 62, 84, 340, 390, 3)}"
+              fill="#6b4428" stroke="ink" stroke-linejoin="round" />`,
+    markings: `<ellipse cx="100" cy="160" rx="38" ry="24" fill="#f7e6cc" />`,
+    face: `<ellipse cx="100" cy="125" rx="7" ry="5" fill="#3d2a1e" />`,
+  },
+  // NEW (2026-12-12): Frog. Eye bumps on top, a pale belly and folded back legs.
+  {
+    id: "frog", name: "Frog", type: "real", shape: "wide",
+    body: "#6fbf5a",
+    egg: { shell: "#e8f6dc", spots: "#4f9a3a" },
+    ears: `
+      <circle cx="66" cy="80" r="20" fill="#6fbf5a" stroke="ink" />
+      <circle cx="134" cy="80" r="20" fill="#6fbf5a" stroke="ink" />`,
+    back: `
+      <ellipse cx="38" cy="172" rx="22" ry="12" transform="rotate(-15 38 172)" fill="#5aa848" stroke="ink" />
+      <ellipse cx="162" cy="172" rx="22" ry="12" transform="rotate(15 162 172)" fill="#5aa848" stroke="ink" />`,
+    markings: `
+      <ellipse cx="100" cy="160" rx="44" ry="24" fill="#dcf2b8" />
+      <g fill="#4f9a3a" opacity="0.6">
+        <circle cx="48" cy="134" r="6" /><circle cx="152" cy="134" r="6" /><circle cx="58" cy="152" r="4" /><circle cx="142" cy="152" r="4" />
+      </g>`,
+    face: `<circle cx="95" cy="124" r="2" fill="#2f5a22" /><circle cx="105" cy="124" r="2" fill="#2f5a22" />`,
   },
 
   // ===== Mythical creatures =====
@@ -450,6 +495,131 @@ const SPECIES = [
         <line x1="70" y1="160" x2="130" y2="160" />
       </g>`,
     face: `<path d="M91 121 L109 121 L100 133 Z" fill="#f2c14e" stroke="ink" />`,
+  },
+
+  // ===== NEW (2026-12-12): Six more mythical creatures =====
+  // Fairy: pointy ears, a flower bun, and see-through wings at Teen
+  {
+    id: "fairy", name: "Fairy", type: "mythical", shape: "pear",
+    body: "#f6c8de",
+    egg: { shell: "#fdeef6", spots: "#b48ae0" },
+    ears: `
+      <polygon points="50,110 22,92 52,128" fill="#f6c8de" stroke="ink" stroke-linejoin="round" />
+      <polygon points="150,110 178,92 148,128" fill="#f6c8de" stroke="ink" stroke-linejoin="round" />`,
+    top: `
+      <circle cx="100" cy="58" r="13" fill="#9a6fd0" stroke="ink" />
+      <g transform="translate(112 50)">
+        <circle cx="0" cy="-5" r="4" fill="#ffffff" /><circle cx="5" cy="0" r="4" fill="#ffffff" />
+        <circle cx="0" cy="5" r="4" fill="#ffffff" /><circle cx="-5" cy="0" r="4" fill="#ffffff" />
+        <circle r="3" fill="#ffd84d" />
+      </g>`,
+    back: `
+      <g fill="#cdeeff" stroke="ink" opacity="0.85">
+        <ellipse cx="44" cy="104" rx="34" ry="18" transform="rotate(-30 44 104)" />
+        <ellipse cx="50" cy="146" rx="24" ry="12" transform="rotate(25 50 146)" />
+        <ellipse cx="156" cy="104" rx="34" ry="18" transform="rotate(30 156 104)" />
+        <ellipse cx="150" cy="146" rx="24" ry="12" transform="rotate(-25 150 146)" />
+      </g>`,
+    markings: `
+      <path d="M62 150 Q100 136 138 150 Q144 172 130 184 L70 184 Q56 172 62 150 Z" fill="#b48ae0" />
+      <circle cx="84" cy="164" r="2.5" fill="#ffffff" /><circle cx="104" cy="172" r="2.5" fill="#ffffff" /><circle cx="120" cy="160" r="2.5" fill="#ffffff" />`,
+  },
+  // Will-o'-Wisp: a floating flame with a bright core and a flickering aura
+  {
+    id: "wisp", name: "Will-o'-Wisp", type: "mythical", shape: "drop",
+    body: "#7fd3ff", noFeet: true, shinyHue: 200,
+    egg: { shell: "#e4f6ff", spots: "#4fa3d1" },
+    top: `
+      <circle cx="70" cy="70" r="4" fill="#bfeaff" /><circle cx="134" cy="62" r="3" fill="#bfeaff" /><circle cx="150" cy="90" r="2.5" fill="#bfeaff" />`,
+    back: `<path d="M100 36 C116 70 178 104 182 150 C186 188 150 194 100 194 C50 194 14 188 18 150 C22 104 84 70 100 36 Z"
+              fill="#b9e8ff" opacity="0.55" />`,
+    markings: `<ellipse cx="100" cy="152" rx="34" ry="26" fill="#e6f8ff" opacity="0.8" />`,
+  },
+  // Owlbear: a bear with an owl's face, beak, ear tufts and folded wings
+  {
+    id: "owlbear", name: "Owlbear", type: "mythical", shape: "round",
+    body: "#8a5a3a", noMouth: true,
+    egg: { shell: "#efe2d2", spots: "#6b4226" },
+    ears: `
+      <circle cx="52" cy="82" r="17" fill="#8a5a3a" stroke="ink" /><circle cx="52" cy="82" r="8" fill="#c9a070" />
+      <circle cx="148" cy="82" r="17" fill="#8a5a3a" stroke="ink" /><circle cx="148" cy="82" r="8" fill="#c9a070" />`,
+    top: `
+      <polygon points="74,76 68,52 88,70" fill="#6b4226" stroke="ink" stroke-linejoin="round" />
+      <polygon points="126,76 132,52 112,70" fill="#6b4226" stroke="ink" stroke-linejoin="round" />`,
+    back: `
+      <ellipse cx="36" cy="146" rx="16" ry="32" transform="rotate(20 36 146)" fill="#6b4226" stroke="ink" />
+      <ellipse cx="164" cy="146" rx="16" ry="32" transform="rotate(-20 164 146)" fill="#6b4226" stroke="ink" />`,
+    markings: `
+      <ellipse cx="100" cy="114" rx="52" ry="30" fill="#d9b48a" />
+      <path d="M78 156 l8 8 l8 -8 M106 156 l8 8 l8 -8 M92 170 l8 8 l8 -8" stroke="#c9a070" stroke-width="3" fill="none" stroke-linecap="round" />`,
+    face: `<path d="M92 120 L108 120 L100 134 Z" fill="#f2b33d" stroke="ink" />`,
+  },
+  // Mimic: a treasure chest with teeth, a gold lock and spilled coins
+  {
+    id: "mimic", name: "Mimic", type: "mythical", shape: "wide",
+    body: "#b5793f", noMouth: true,
+    egg: { shell: "#f6e8d0", spots: "#e0b13a" },
+    top: `<path d="M100 66 l8 8 l-8 8 l-8 -8 Z" fill="#e0475a" stroke="ink" />`,
+    back: `
+      <g fill="#f2c94c" stroke="ink">
+        <ellipse cx="26" cy="182" rx="10" ry="5" /><ellipse cx="172" cy="184" rx="10" ry="5" /><ellipse cx="182" cy="176" rx="9" ry="4.5" />
+      </g>`,
+    markings: `
+      <rect x="44" y="72" width="12" height="114" fill="#e0b13a" />
+      <rect x="144" y="72" width="12" height="114" fill="#e0b13a" />
+      <path d="M30 98 Q100 90 170 98" stroke="#6b4226" stroke-width="4" fill="none" />
+      <rect x="90" y="156" width="20" height="22" rx="4" fill="#e0b13a" stroke="#a87a20" stroke-width="2" />
+      <circle cx="100" cy="165" r="3" fill="#6b4226" /><rect x="98.7" y="165" width="2.6" height="8" fill="#6b4226" />`,
+    // A wide, toothy grin instead of the usual little mouth
+    face: `
+      <path d="M70 128 Q100 152 130 128 Q100 138 70 128 Z" fill="#5a2a1e" stroke="ink" />
+      <path d="M78 131 l4 7 l4 -6 M92 134 l4 7 l4 -7 M104 134 l4 7 l4 -7 M114 132 l4 6 l4 -7" fill="#ffffff" />`,
+  },
+  // Tanuki: a raccoon-dog with a dark mask, a magic leaf and a ringed tail
+  {
+    id: "tanuki", name: "Tanuki", type: "mythical", shape: "round",
+    body: "#9a7550", feet: "#4a3626",
+    egg: { shell: "#f2e6d4", spots: "#4f9a3a" },
+    ears: `
+      <circle cx="56" cy="80" r="14" fill="#5a4230" stroke="ink" />
+      <circle cx="144" cy="80" r="14" fill="#5a4230" stroke="ink" />`,
+    top: `
+      <path d="M100 70 Q86 50 102 34 Q118 52 100 70 Z" fill="#6fbf5a" stroke="ink" />
+      <path d="M100 68 Q100 52 102 38" stroke="#3f7a35" stroke-width="2" fill="none" />`,
+    back: `
+      <g class="swish">
+        ${tube("M146 166 Q186 168 184 130 Q182 110 194 100", "#9a7550", 16)}
+        <g stroke="#4a3626" stroke-width="8" stroke-linecap="round">
+          <line x1="172" y1="160" x2="174" y2="150" /><line x1="184" y1="134" x2="174" y2="130" /><line x1="188" y1="110" x2="180" y2="108" />
+        </g>
+      </g>`,
+    markings: `
+      <ellipse cx="74" cy="114" rx="20" ry="14" fill="#4a3626" />
+      <ellipse cx="126" cy="114" rx="20" ry="14" fill="#4a3626" />
+      <ellipse cx="100" cy="162" rx="34" ry="22" fill="#eed9b8" />`,
+    face: `<ellipse cx="100" cy="126" rx="6" ry="4.5" fill="#2a1e16" />`,
+  },
+  // Nessie: a lake monster with side flippers, spots and humps behind in the water
+  {
+    id: "nessie", name: "Nessie", type: "mythical", shape: "wide",
+    body: "#4f9a8a",
+    egg: { shell: "#e2f2ee", spots: "#2f6b5e" },
+    ears: `
+      <polygon points="34,124 6,118 30,146" fill="#3f8676" stroke="ink" stroke-linejoin="round" />
+      <polygon points="166,124 194,118 170,146" fill="#3f8676" stroke="ink" stroke-linejoin="round" />`,
+    top: `
+      <circle cx="84" cy="70" r="6" fill="#3f8676" stroke="ink" />
+      <circle cx="116" cy="70" r="6" fill="#3f8676" stroke="ink" />`,
+    back: `
+      <path d="M150 186 Q164 150 180 186 Z" fill="#4f9a8a" stroke="ink" />
+      <path d="M170 186 Q184 160 198 186 Z" fill="#4f9a8a" stroke="ink" />
+      <path d="M2 186 Q12 164 26 186 Z" fill="#4f9a8a" stroke="ink" />`,
+    markings: `
+      <ellipse cx="100" cy="162" rx="44" ry="22" fill="#bfe3c8" />
+      <g fill="#2f6b5e" opacity="0.5">
+        <circle cx="56" cy="104" r="5" /><circle cx="146" cy="100" r="6" /><circle cx="44" cy="142" r="4" /><circle cx="156" cy="140" r="4" />
+      </g>`,
+    face: `<circle cx="95" cy="124" r="2" fill="#1f4a40" /><circle cx="105" cy="124" r="2" fill="#1f4a40" />`,
   },
 
   // ===== NEW (2026-12-12): Seasonal creatures =====
