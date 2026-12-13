@@ -229,7 +229,13 @@ function shinyColorChange(species) {
 // "shiny = false" means: if you don't pass a second value, shiny is false.
 // withScene = true adds the species' little world behind it (from scenes.js),
 // shown in the egg picker when you hover over a pet.
-function buildPetSVG(species, shiny = false, withScene = false) {
+// CHANGED (2026-12-12): added "form", the evolution path (e.g. "dusk"), drawn
+// as an aura behind the pet and a charm floating beside it. null = no path yet.
+function buildPetSVG(species, shiny = false, withScene = false, form = null) {
+  // NEW (2026-12-12): the path's art, or nothing
+  const formAura = form ? `<g class="form-aura">${PATH_ART[form].aura}</g>` : "";
+  const formCharm = form ? `<g class="form-charm">${PATH_ART[form].charm}</g>` : "";
+
   // Gradients and clip shapes need an id, and ids must be unique on the page.
   // The picker shows 12 drawings at once, so each drawing gets its own number.
   drawingCount = drawingCount + 1;
@@ -293,6 +299,7 @@ function buildPetSVG(species, shiny = false, withScene = false) {
 
     <g class="grow" ${shinyFilter}>
       <g class="bounce" filter="url(#${id}-shadow)">
+        ${formAura}  <!-- NEW (2026-12-12): evolution aura, behind everything -->
         <g class="back">${species.back || ""}</g>
         <g class="ears">${species.ears || ""}</g>
 
@@ -346,6 +353,7 @@ function buildPetSVG(species, shiny = false, withScene = false) {
         </g>
 
         <g class="top">${species.top || ""}</g>
+        ${formCharm}  <!-- NEW (2026-12-12): evolution charm, in front -->
       </g>
     </g>
     ${sceneExtra}`;
@@ -430,9 +438,13 @@ function buildCollection() {
     } else {
       // .map() turns each shelf entry into its name (with ✨ if it was shiny);
       // .join() glues them together with commas
+      // CHANGED (2026-12-12): names also show the path emoji, e.g. "🌙Pip"
       const names = raised.map(function (entry) {
-        return entry.shiny ? "✨" + entry.name : entry.name;
+        const path = entry.form ? PATHS[entry.form].emoji : "";
+        return (entry.shiny ? "✨" : "") + path + entry.name;
       }).join(", ");
+      // NEW (2026-12-12): draw it in the path of the most recent one raised
+      const lastForm = raised[raised.length - 1].form || null;
       const times = raised.length > 1 ? " ×" + raised.length : "";
       // If you've raised a shiny one, show the shiny version
       const hasShiny = raised.some(function (entry) { return entry.shiny; });
@@ -440,7 +452,7 @@ function buildCollection() {
       item.title = names;                  // shows the names when you hover
       item.innerHTML = `
         <svg class="pet" viewBox="0 0 200 200" data-stage="graduate" data-mood="happy" data-state="idle"
-             aria-hidden="true">${buildPetSVG(species, hasShiny)}</svg>
+             aria-hidden="true">${buildPetSVG(species, hasShiny, false, lastForm)}</svg>
         <span>${species.name}${times}</span>
         <small>${names}</small>`;
       // Hover to hear it
@@ -471,6 +483,7 @@ function hatchNewEgg() {
     species: data.pet.species,
     name: data.pet.name,
     shiny: data.pet.shiny === true,
+    form: data.pet.form || null,           // NEW (2026-12-12): its evolution path
     graduatedOn: todayString(),
   });
   data.pet = null;
@@ -650,6 +663,10 @@ function updatePet() {
   newEggButton.hidden = nextStage !== undefined;
 
   let speciesName = findSpecies(data.pet.species).name;     // e.g. "Dragon"
+  // NEW (2026-12-12): evolved pets show their path, e.g. "🌙 Dusk Dragon"
+  if (data.pet.form) {
+    speciesName = PATHS[data.pet.form].emoji + " " + PATHS[data.pet.form].name + " " + speciesName;
+  }
   if (data.pet.shiny) {
     speciesName = "✨Shiny " + speciesName;
   }
@@ -675,6 +692,11 @@ function updatePet() {
       xpText.textContent = xpNeeded + " XP until it hatches";
     } else {
       xpText.textContent = xpNeeded + " XP until it becomes a " + nextStage.name;
+    }
+    // NEW (2026-12-12): before it evolves, hint which path it's heading for
+    if (stageIndex > 0 && stageIndex < EVOLVE_STAGE) {
+      const leaning = PATHS[choosePath(data.pet.habits)];
+      xpText.textContent += " · leaning " + leaning.emoji + " " + leaning.name;
     }
   }
 
@@ -717,6 +739,7 @@ function rewardFocusSession() {
     bonusXP = bonusXP + effectBonus(effect, baseXP, { sessionOfDay: data.todayCount, daysAway: daysAway });
   }
   data.pet.xp = data.pet.xp + baseXP + bonusXP;
+  recordHabit(data.pet);                       // NEW (2026-12-12): remember when you studied
   saveData();
 
   const newStage = getStageIndex(data.pet.xp);
@@ -745,6 +768,17 @@ function rewardFocusSession() {
     message.textContent = data.pet.name + " grew into a " + STAGES[newStage].name + "!";
   } else {
     message.textContent = "+" + baseXP + " XP! " + data.pet.name + " is proud of you. Take a break.";
+  }
+
+  // NEW (2026-12-12): reaching Teen? Evolve down the path your habits chose
+  if (oldStage < EVOLVE_STAGE && newStage >= EVOLVE_STAGE && !data.pet.form) {
+    data.pet.form = choosePath(data.pet.habits);
+    saveData();
+    const path = PATHS[data.pet.form];
+    pet.innerHTML = buildPetSVG(findSpecies(data.pet.species), data.pet.shiny, false, data.pet.form);
+    message.textContent = path.emoji + " " + data.pet.name + " evolved down the " + path.name
+      + " path, because " + path.why + "!";
+    playSound("hatch", true);
   }
 
   // Call out any trait bonus
@@ -930,7 +964,13 @@ if (data.pet === null || findSpecies(data.pet.species) === undefined) {
   data.pet = null;
   showPicker(true);
 } else {
-  pet.innerHTML = buildPetSVG(findSpecies(data.pet.species), data.pet.shiny);
+  // NEW (2026-12-12): pets that were already Teens before paths existed get one now
+  if (getStageIndex(data.pet.xp) >= EVOLVE_STAGE && !data.pet.form) {
+    data.pet.form = choosePath(data.pet.habits);
+    saveData();
+  }
+  // CHANGED (2026-12-12): also draws the pet's evolution path
+  pet.innerHTML = buildPetSVG(findSpecies(data.pet.species), data.pet.shiny, false, data.pet.form || null);
   showPicker(false);
   updatePet();
   if (data.totalSessions > 0) {

@@ -658,3 +658,33 @@
 footer a {
   color: var(--muted);
 }
+
+/* ===== NEW (2026-12-12): Branching evolution ===== */
+
+/* The charm beside an evolved pet gently bobs up and down */
+.form-charm {
+  animation: charm-bob 2.6s ease-in-out infinite;
+}
+@keyframes charm-bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+/* Blaze flames flicker by stretching taller and thinner from their base */
+.form-flame {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: form-flame 0.8s ease-in-out infinite alternate;
+}
+@keyframes form-flame {
+  from { transform: scale(1, 1); }
+  to   { transform: scale(0.9, 1.18); }
+}
+
+/* Respect "reduce motion" here too */
+@media (prefers-reduced-motion: reduce) {
+  .form-charm,
+  .form-aura * {
+    animation: none !important;
+  }
+}
