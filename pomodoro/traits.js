@@ -67,6 +67,16 @@ const TRAITS = {
   kappa:     { colors: ["#2f8a6a", "#2b7fb0"], name: "Second Wind", text: "+40% XP on your 2nd session of the day",
                effects: [{ kind: "nthToday", exactly: 2, bonus: 0.4 }] },
 
+  // --- NEW (2026-12-12): Seasonal creatures ---
+  reindeer:  { colors: ["#c62828", "#2f7a4a"], name: "Gift Giver", text: "25% chance of double XP",
+               effects: [{ kind: "lucky", chance: 0.25 }] },
+  lamb:      { colors: ["#e0559a", "#5bb04a"], name: "Spring Fever", text: "+25% XP in March, April and May",
+               effects: [{ kind: "months", months: [2, 3, 4], bonus: 0.25 }] },
+  crab:      { colors: ["#e8533f", "#1f8fb8"], name: "Beach Day", text: "+25% XP for sessions finished 2–8 pm",
+               effects: [{ kind: "hours", from: 14, to: 20, bonus: 0.25 }] },
+  pumpkin:   { colors: ["#d9661a", "#6b3fa0"], name: "Harvest Moon", text: "+30% XP in September, October and November",
+               effects: [{ kind: "months", months: [8, 9, 10], bonus: 0.3 }] },
+
   // --- Secret creatures: stronger traits ---
   moonmoth:  { colors: ["#b8962a", "#5a4a9e"], name: "Moonlight", text: "+40% XP for sessions finished 7 pm–6 am",
                effects: [{ kind: "hours", from: 19, to: 6, bonus: 0.4 }] },

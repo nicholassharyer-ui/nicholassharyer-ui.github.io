@@ -8,6 +8,7 @@
 //   feet          - foot colour (if different from the body)
 //   noMouth       - true for birds: the beak replaces the mouth
 //   noFeet        - true for pets that float or ooze instead of standing
+//   season        - NEW (2026-12-12): seasonal species can only be hatched in this season (see SEASONS)
 //   ears          - behind the head, appear at the Kid stage
 //   top           - in front of everything (horns, crests), appear at Kid
 //   back          - tails, wings and so on, behind the body, appear at Teen
@@ -39,6 +40,17 @@ const SHAPES = {
          "Q90 166 80 178 Q70 190 60 176 Q50 164 40 176 L40 130 C40 94 60 58 100 58 Z",
   // A droplet: pointed at the top, round at the bottom
   drop:  "M100 54 C112 80 160 110 164 150 C168 180 144 186 100 186 C56 186 32 180 36 150 C40 110 88 80 100 54 Z",
+};
+
+// NEW (2026-12-12): The four seasons, for seasonal eggs.
+// months: which months count (0 = January ... 11 = December).
+// label and until are just for the text in the picker.
+// CHANGED (2026-12-12): colors = the season's two text colours (dark enough to read on cream)
+const SEASONS = {
+  winter: { name: "Winter", emoji: "❄️", months: [11, 0, 1], label: "Dec–Feb", until: "February", colors: ["#1f5f99", "#4fa3d1"] },
+  spring: { name: "Spring", emoji: "🌸", months: [2, 3, 4], label: "Mar–May", until: "May", colors: ["#d6488f", "#4f9a3a"] },
+  summer: { name: "Summer", emoji: "☀️", months: [5, 6, 7], label: "Jun–Aug", until: "August", colors: ["#c98a00", "#1f8fb8"] },
+  autumn: { name: "Autumn", emoji: "🍂", months: [8, 9, 10], label: "Sep–Nov", until: "November", colors: ["#d9661a", "#7a3f8f"] },
 };
 
 // A thick line with an outline around it. Used for tails, tentacles and antlers.
@@ -438,6 +450,95 @@ const SPECIES = [
         <line x1="70" y1="160" x2="130" y2="160" />
       </g>`,
     face: `<path d="M91 121 L109 121 L100 133 Z" fill="#f2c14e" stroke="ink" />`,
+  },
+
+  // ===== NEW (2026-12-12): Seasonal creatures =====
+  // Only hatchable during their season. "type" puts them in their own picker section.
+  {
+    id: "reindeer", name: "Reindeer", type: "seasonal", season: "winter", shape: "round",
+    body: "#a0673f", feet: "#5a3a22",
+    egg: { shell: "#fde8e8", spots: "#2f8a4a" },
+    ears: `
+      <ellipse cx="48" cy="92" rx="16" ry="8" transform="rotate(-25 48 92)" fill="#a0673f" stroke="ink" />
+      <ellipse cx="152" cy="92" rx="16" ry="8" transform="rotate(25 152 92)" fill="#a0673f" stroke="ink" />`,
+    top: `
+      ${tube("M80 72 Q72 50 58 34", "#c9a070", 5)}
+      ${tube("M70 52 Q56 52 46 58", "#c9a070", 5)}
+      ${tube("M120 72 Q128 50 142 34", "#c9a070", 5)}
+      ${tube("M130 52 Q144 52 154 58", "#c9a070", 5)}`,
+    markings: `
+      <ellipse cx="100" cy="170" rx="34" ry="20" fill="#e8c9a0" />
+      <ellipse cx="100" cy="130" rx="24" ry="15" fill="#e8c9a0" />
+      <path d="M28 146 Q100 168 172 146 L174 160 Q100 182 26 160 Z" fill="#d9473f" />
+      <path d="M60 156 L66 170 M100 162 L100 176 M140 156 L134 170" stroke="#ffffff" stroke-width="4" />`,
+    face: `
+      <circle cx="100" cy="124" r="7.5" fill="#e8333a" stroke="ink" />
+      <circle cx="97.5" cy="121.5" r="2.2" fill="#ffffff" opacity="0.8" />`,
+  },
+  {
+    id: "lamb", name: "Lamb", type: "seasonal", season: "spring", shape: "round",
+    body: "#fbf6ee", feet: "#5a4a4a", shinyTint: "#ffc6e0",
+    egg: { shell: "#fff4f8", spots: "#ffb3d1" },
+    ears: `
+      <ellipse cx="44" cy="106" rx="17" ry="8" transform="rotate(20 44 106)" fill="#f3d9c4" stroke="ink" />
+      <ellipse cx="156" cy="106" rx="17" ry="8" transform="rotate(-20 156 106)" fill="#f3d9c4" stroke="ink" />`,
+    top: [74, 87, 100, 113, 126].map((x, i) => `
+      <circle cx="${x}" cy="${i % 2 ? 62 : 66}" r="6" fill="${i % 2 ? "#ffb3d1" : "#ff8fbf"}" stroke="ink-color" stroke-width="1.5" />
+      <circle cx="${x}" cy="${i % 2 ? 62 : 66}" r="2" fill="#ffd84d" />`).join(""),
+    back: `<circle cx="160" cy="160" r="13" fill="#fbf6ee" stroke="ink" />`,
+    markings: `
+      ${[56, 76, 100, 124, 144].map(x => `<circle cx="${x}" cy="80" r="14" fill="#ffffff" />`).join("")}
+      <ellipse cx="100" cy="124" rx="38" ry="30" fill="#f6e4d4" />
+      <g stroke="#e3d6c2" stroke-width="2.5" fill="none" stroke-linecap="round">
+        <path d="M50 150 q6 -8 12 0 q6 -8 12 0" />
+        <path d="M126 150 q6 -8 12 0 q6 -8 12 0" />
+        <path d="M44 120 q5 -7 10 0" />
+        <path d="M146 120 q5 -7 10 0" />
+        <path d="M86 176 q7 -8 14 0 q7 -8 14 0" />
+      </g>`,
+  },
+  {
+    id: "crab", name: "Crab", type: "seasonal", season: "summer", shape: "wide",
+    body: "#e8533f", feet: "#c43a2a",
+    egg: { shell: "#fde2d6", spots: "#e8533f" },
+    ears: `
+      ${tube("M40 148 L14 140", "#e8533f", 4)}
+      ${tube("M40 160 L14 164", "#e8533f", 4)}
+      ${tube("M160 148 L186 140", "#e8533f", 4)}
+      ${tube("M160 160 L186 164", "#e8533f", 4)}`,
+    back: `
+      ${tube("M42 118 Q24 108 22 88", "#e8533f", 6)}
+      ${tube("M158 118 Q176 108 178 88", "#e8533f", 6)}
+      <ellipse cx="14" cy="76" rx="8" ry="15" transform="rotate(-18 14 76)" fill="#e8533f" stroke="ink" />
+      <ellipse cx="29" cy="72" rx="7" ry="13" transform="rotate(22 29 72)" fill="#e8533f" stroke="ink" />
+      <ellipse cx="186" cy="76" rx="8" ry="15" transform="rotate(18 186 76)" fill="#e8533f" stroke="ink" />
+      <ellipse cx="171" cy="72" rx="7" ry="13" transform="rotate(-22 171 72)" fill="#e8533f" stroke="ink" />`,
+    markings: `
+      <ellipse cx="100" cy="168" rx="44" ry="20" fill="#f7a48a" />
+      <circle cx="58" cy="94" r="5" fill="#c43a2a" />
+      <circle cx="142" cy="92" r="6" fill="#c43a2a" />
+      <circle cx="100" cy="80" r="4" fill="#c43a2a" />`,
+    top: `<polygon points="100,52 104,62 115,62 106,69 109,80 100,73 91,80 94,69 85,62 96,62"
+                   fill="#ffcc66" stroke="ink-color" stroke-width="2" stroke-linejoin="round" />`,
+  },
+  {
+    id: "pumpkin", name: "Pumpkin", type: "seasonal", season: "autumn", shape: "wide",
+    body: "#f08a24", feet: "#7a4a2a",
+    egg: { shell: "#fde3c4", spots: "#f08a24" },
+    top: `
+      <rect x="93" y="48" width="14" height="26" rx="4" fill="#6b8e3a" stroke="ink" />
+      <ellipse cx="122" cy="56" rx="15" ry="8" transform="rotate(-20 122 56)" fill="#7cc35b" stroke="ink" />`,
+    back: `
+      <path d="M36 110 Q14 96 22 78 Q32 66 40 80 Q44 90 34 90" stroke="#5f9a43" stroke-width="4"
+            fill="none" stroke-linecap="round" />
+      <path d="M164 110 Q186 96 178 78 Q168 66 160 80 Q156 90 166 90" stroke="#5f9a43" stroke-width="4"
+            fill="none" stroke-linecap="round" />`,
+    markings: `
+      <g stroke="#c96a12" stroke-width="3.5" fill="none" stroke-linecap="round">
+        <path d="M58 76 Q36 128 58 182" />
+        <path d="M142 76 Q164 128 142 182" />
+        <path d="M100 72 L100 92" />
+      </g>`,
   },
 
   // ===== Secret creatures =====

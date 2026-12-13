@@ -75,6 +75,7 @@ const app = document.getElementById("app");
 const choicesReal = document.getElementById("choices-real");
 const choicesMythical = document.getElementById("choices-mythical");
 const choicesSecret = document.getElementById("choices-secret");
+const choicesSeasonal = document.getElementById("choices-seasonal");   // NEW (2026-12-12)
 const streakText = document.getElementById("streak");
 const petArea = document.getElementById("pet-area");
 const traitText = document.getElementById("trait");
@@ -157,13 +158,28 @@ function updateStreak() {
 
 // Can you pick this species? Normal species: always. Secret ones: once your
 // best streak is long enough.
+// CHANGED (2026-12-12): seasonal species can only be picked during their season
 function isUnlocked(species) {
+  if (species.season !== undefined) {
+    return isInSeason(species);
+  }
   return species.unlockAt === undefined || data.bestStreak >= species.unlockAt;
 }
 
+// NEW (2026-12-12): hands a season's two colours to the CSS as --s1 and --s2
+function seasonColors(season) {
+  return `--s1: ${season.colors[0]}; --s2: ${season.colors[1]}`;
+}
+
+// NEW (2026-12-12): is it this species' season right now? (getMonth: 0 = January)
+function isInSeason(species) {
+  return SEASONS[species.season].months.includes(new Date().getMonth());
+}
+
 // The next secret species still locked, or undefined if you've unlocked them all.
+// CHANGED (2026-12-12): only counts streak eggs, not seasonal ones that are out of season
 function nextUnlock() {
-  return SPECIES.find(function (s) { return !isUnlocked(s); });
+  return SPECIES.find(function (s) { return s.unlockAt !== undefined && !isUnlocked(s); });
 }
 
 // Shows the streak above the pet, with a hint about the next secret egg.
@@ -516,6 +532,7 @@ function buildPicker() {
   choicesReal.innerHTML = "";              // empty all three grids first
   choicesMythical.innerHTML = "";
   choicesSecret.innerHTML = "";
+  choicesSeasonal.innerHTML = "";          // NEW (2026-12-12)
   for (const species of SPECIES) {         // like Java's "for (Species s : SPECIES)"
     const button = document.createElement("button");
     button.className = "choice";
@@ -528,9 +545,16 @@ function buildPicker() {
       // "disabled" means the button can't be clicked.
       button.className = "choice locked";
       button.disabled = true;
+      // CHANGED (2026-12-12): seasonal eggs say when they come back instead
+      const season = SEASONS[species.season];
+      const howToGet = season
+        // (nowrap keeps "(Mar–May)" together on one line)
+        ? `Returns in ${season.name.toLowerCase()} <span style="white-space: nowrap">(${season.label})</span>`
+        : `Reach a ${species.unlockAt}-day streak`;
+      // CHANGED (2026-12-12): seasonal ones get the "season-text" style in their season's colours
       button.innerHTML = `${drawing}
         <span>???</span>
-        <small>Reach a ${species.unlockAt}-day streak</small>`;
+        <small class="${season ? "season-text" : ""}" style="${season ? seasonColors(season) : ""}">${howToGet}</small>`;
     } else {
       // A small label on species you've already raised to Graduate
       let badge = "";
@@ -539,11 +563,21 @@ function buildPicker() {
       } else if (species.type === "secret") {
         badge = `<small class="badge">Unlocked!</small>`;
       }
+      // NEW (2026-12-12): in-season eggs show how long they're around
+      if (species.season !== undefined) {
+        const season = SEASONS[species.season];
+        // CHANGED (2026-12-12): drawn in the season's own colours and font (see .season-badge)
+        badge = `<small class="badge season-badge" style="${seasonColors(season)}">${season.emoji} Limited time!
+          Until the end of ${season.until}</small>`;
+      }
       // Each button shows the pet as a Teen, so you can see what it grows into,
       // plus its trait name. Hovering shows the description and the pet's scene.
       const trait = TRAITS[species.id];
       button.innerHTML = `${drawing}
         <span>${species.name}</span>
+        <!-- NEW (2026-12-12): a small "Trait ▾" label; the name and description
+             stay folded away until you hover (see .trait-toggle in style.css) -->
+        <small class="trait-toggle">Trait <b class="trait-arrow">▾</b></small>
         <small class="trait-name" style="${traitColors(trait)}">${trait.name}</small>
         <small class="trait-text">${trait.text}</small>
         ${badge}`;
@@ -577,6 +611,8 @@ function buildPicker() {
       choicesReal.appendChild(button);
     } else if (species.type === "mythical") {
       choicesMythical.appendChild(button);
+    } else if (species.type === "seasonal") {   // NEW (2026-12-12)
+      choicesSeasonal.appendChild(button);
     } else {
       choicesSecret.appendChild(button);
     }

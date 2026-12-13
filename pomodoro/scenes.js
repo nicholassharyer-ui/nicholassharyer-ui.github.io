@@ -219,6 +219,44 @@ const SCENES = {
     <ellipse cx="40" cy="178" rx="16" ry="5" fill="#5fae5a" stroke="auto" />
     <ellipse cx="164" cy="174" rx="18" ry="7" transform="rotate(-15 164 174)" fill="#6fb05a" stroke="auto" />`,
 
+  // --- NEW (2026-12-12): Seasonal creatures ---
+  // A snowy night with a decorated tree and presents
+  reindeer: `${sky("#2f4a7a")} ${stars([[60, 20], [100, 34], [150, 16], [186, 60], [120, 70]])}
+    ${pine(26, 112, "#2f7a4a")}
+    <rect x="152" y="140" width="26" height="24" fill="#d9473f" stroke="auto" />
+    <rect x="162" y="140" width="6" height="24" fill="#ffd84d" />
+    <rect x="176" y="148" width="20" height="18" fill="#5aa0d9" stroke="auto" />
+    ${ground("#f4f8fb")}`,
+
+  // A spring meadow under a cherry blossom tree
+  lamb: `${sky("#e3f4ff")} ${cloud(150, 40)}
+    <rect x="18" y="80" width="12" height="90" fill="#8a5a3a" stroke="auto" />
+    ${[[10, 70, 20], [36, 60, 22], [20, 46, 18], [52, 80, 14]].map(([x, y, r]) =>
+      `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffc2dc" stroke="auto" />`).join("")}
+    ${ground("#a8e08a")}
+    ${[[150, 172], [172, 164], [186, 178]].map(([x, y]) =>
+      `<circle cx="${x}" cy="${y}" r="4.5" fill="#fff6a0" stroke="auto" />`).join("")}`,
+
+  // A sunny beach with the sea and an umbrella
+  crab: `${sky("#9fdcff")} ${orb(40, 36, 16, "#ffd84d")}
+    <rect x="-4" y="110" width="208" height="50" fill="#4ab3d9" />
+    <path d="M-4 112 Q20 104 44 112 Q68 120 92 112 Q116 104 140 112 Q164 120 204 112" stroke="#ffffff"
+          stroke-width="3" fill="none" />
+    <path d="M172 168 L172 90" stroke="#8a6a3a" stroke-width="4" />
+    <path d="M140 94 Q172 56 204 94 Z" fill="#ff6f61" stroke="auto" />
+    <path d="M162 94 Q172 62 182 94" fill="#ffffff" />
+    ${ground("#f3dca0")}
+    <path d="M24 176 q6 -10 12 0 z" fill="#ffb3a0" stroke="auto" />`,
+
+  // An autumn evening with a harvest moon and pumpkins
+  pumpkin: `${sky("#f7a35c")} ${orb(150, 44, 22, "#ffe3a0")}
+    <path d="M-4 60 Q30 66 48 50 M24 62 Q30 44 22 34" stroke="#5a3a2a" stroke-width="5" fill="none"
+          stroke-linecap="round" />
+    ${ground("#b8743a")}
+    <ellipse cx="26" cy="168" rx="16" ry="12" fill="#f08a24" stroke="auto" />
+    <ellipse cx="176" cy="170" rx="13" ry="10" fill="#f2a93b" stroke="auto" />
+    <rect x="24" y="152" width="4" height="7" fill="#6b8e3a" />`,
+
   // --- Secret creatures ---
   moonmoth: `${sky("#2a2f5a")} ${orb(100, 48, 40, "#fff3b0")}
     <circle cx="84" cy="36" r="6" fill="#f2e08a" /><circle cx="116" cy="58" r="8" fill="#f2e08a" />
@@ -361,6 +399,28 @@ const SCENE_EXTRAS = {
   kappa: [[40, 180], [164, 176]].map(([x, y], i) =>
     `<ellipse class="x-ripple" ${delay(i, 1.1)} cx="${x}" cy="${y}" rx="18" ry="6"
               stroke="#ffffff" stroke-width="2" fill="none" />`).join(""),
+
+  // --- NEW (2026-12-12): Seasonal creatures ---
+  // Snow falls and the tree's lights twinkle
+  reindeer: [20, 56, 96, 140, 180].map((x, i) => `<g class="x-fall" ${delay(i, 0.7)}>
+      <circle cx="${x}" cy="0" r="2.8" fill="#ffffff" /></g>`).join("")
+    + twinkles([[18, 120], [34, 140], [24, 100], [30, 160]], "#ffd84d"),
+
+  // Blossom petals drift down
+  lamb: [20, 44, 64, 150, 180].map((x, i) => `<g class="x-fall" ${delay(i, 0.8)}>
+      <ellipse cx="${x}" cy="40" rx="4" ry="2.5" fill="#ff9ac8" /></g>`).join(""),
+
+  // Waves foam and a seagull glides by
+  crab: `<g class="x-drift" style="animation-duration: 8s">
+      <path d="M0 70 q6 -6 12 0 q6 -6 12 0" stroke="#ffffff" stroke-width="3" fill="none" /></g>
+    <ellipse class="x-ripple" cx="60" cy="140" rx="20" ry="4" stroke="#ffffff" stroke-width="2" fill="none" />
+    <ellipse class="x-ripple" style="animation-delay: 1.1s" cx="150" cy="134" rx="18" ry="4"
+             stroke="#ffffff" stroke-width="2" fill="none" />`,
+
+  // Leaves tumble down
+  pumpkin: [16, 50, 140, 170, 190].map((x, i) => `<g class="x-fall" ${delay(i, 0.8)}>
+      <ellipse cx="${x}" cy="30" rx="6" ry="3.5" fill="${i % 2 ? "#d9473f" : "#f2a93b"}" /></g>`).join("")
+    + pulseGlow(150, 44, 30, "#ffe3a0"),
 
   // --- Secret creatures ---
   moonmoth: `${pulseGlow(100, 48, 52, "#fff3b0")} ${twinkles([[24, 40], [176, 30], [160, 90]], "#fff6c2")}`,

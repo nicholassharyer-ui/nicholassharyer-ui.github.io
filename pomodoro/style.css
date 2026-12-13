@@ -688,3 +688,97 @@ footer a {
     animation: none !important;
   }
 }
+
+/* ===== NEW (2026-12-12): Seasonal egg text ===== */
+/* Seasonal text uses "Fredoka", a soft rounded font (loaded in index.html) that
+   matches the round pets and feels like a cosy seasonal event. If it can't load,
+   the browser falls back to a similar rounded font, then any plain font. */
+
+/* The "Seasonal eggs" heading runs through all four seasons' colours:
+   winter blue, spring pink, summer gold, autumn orange */
+/* (".picker" in front makes this win over the plain ".picker h2" size) */
+.picker .seasonal-heading {
+  width: fit-content;
+  background: linear-gradient(90deg, #1f5f99, #d6488f, #c98a00, #d9661a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-family: "Fredoka", "Arial Rounded MT Bold", sans-serif;
+  font-weight: 700;
+  font-size: 1.4rem;      /* Fredoka runs small, so a bit bigger to match the other headings */
+}
+
+/* "❄️ Limited time! Until the end of February" in the season's two colours.
+   (It's also a .badge, so this repeats the colour to win over the orange.) */
+.choice .season-badge {
+  background: linear-gradient(90deg, var(--s1), var(--s2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-family: "Fredoka", "Arial Rounded MT Bold", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+/* "Returns in spring (Mar–May)" on locked seasonal eggs, in that season's colour */
+.choice .season-text {
+  color: var(--s1);
+  font-family: "Fredoka", "Arial Rounded MT Bold", sans-serif;
+  font-weight: 500;
+}
+/* The dates "(Mar–May)" sit in a <span>, and locked cards turn spans grey,
+   so tell them to keep the season colour */
+.choice .season-text span {
+  color: inherit;
+}
+
+/* ===== NEW (2026-12-12): "Trait ▾" label in the picker ===== */
+/* The trait name is folded away until hover; this small label hints that
+   there's something to see. It uses the animal's own colour (--c1) and the
+   rounded Fredoka font, so it feels part of the pet rather than the page. */
+.choice .trait-toggle {
+  color: var(--c1);
+  font-family: "Fredoka", "Arial Rounded MT Bold", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* The arrow gently bobs down, as if to say "hover here" */
+.choice .trait-arrow {
+  display: inline-block;
+  font-weight: 700;
+  animation: arrow-bob 1.6s ease-in-out infinite;
+  transition: transform 0.3s ease;
+}
+@keyframes arrow-bob {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 2px; }
+}
+
+/* The trait name starts folded away, like the description */
+.choice .trait-name {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-height 0.35s ease, opacity 0.35s ease;
+}
+
+/* On hover (or keyboard focus): the arrow flips up and the name unfolds */
+.choice:not(.locked):hover .trait-arrow,
+.choice:not(.locked):focus-visible .trait-arrow {
+  transform: rotate(180deg);
+}
+.choice:not(.locked):hover .trait-name,
+.choice:not(.locked):focus-visible .trait-name {
+  max-height: 2em;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choice .trait-arrow {
+    animation: none;
+  }
+}

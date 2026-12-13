@@ -203,6 +203,28 @@ const SOUNDS = {
     tone({ pitches: [[0, 500], [0.06, 850]], start: 0.32, volume: 0.06 });
   },
 
+  // --- NEW (2026-12-12): Seasonal creatures ---
+  reindeer() {   // jingling sleigh bells, then a soft snort
+    for (let i = 0; i < 4; i++) {
+      tone({ pitches: [[0, 2350 + (i % 2) * 300]], wave: "triangle", start: i * 0.07, volume: 0.05 });
+    }
+    noise({ length: 0.2, start: 0.35, from: 400, to: 200, volume: 0.15 });
+  },
+  lamb() {       // a wobbly little "baa-aa"
+    tone({ pitches: [[0, 420], [0.5, 380]], wave: "sawtooth", muffle: 1400, volume: 0.07, wobble: 25 });
+  },
+  crab() {       // click-clack go the claws, then a bubble
+    for (let i = 0; i < 3; i++) {
+      noise({ length: 0.04, start: i * 0.12, from: 3000, to: 2000, volume: 0.3 });
+    }
+    tone({ pitches: [[0, 500], [0.06, 900]], start: 0.4, volume: 0.07 });
+  },
+  pumpkin() {    // a spooky "hoo-hoo" and rustling leaves
+    tone({ pitches: [[0, 260], [0.25, 200]], volume: 0.14, wobble: 8 });
+    tone({ pitches: [[0, 260], [0.3, 180]], start: 0.3, volume: 0.14, wobble: 8 });
+    noise({ length: 0.4, start: 0.1, from: 5000, to: 3000, volume: 0.06 });
+  },
+
   // --- Secret creatures ---
   moonmoth() {   // fluttering wings and a soft twinkle
     noise({ length: 0.4, from: 3000, to: 5000, kind: "bandpass", volume: 0.06 });
