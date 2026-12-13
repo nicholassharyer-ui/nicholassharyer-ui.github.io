@@ -1,0 +1,213 @@
+// Every pet's sound, made with code: no sound files needed.
+//
+// The browser's Web Audio API can make sounds from scratch:
+//   - an "oscillator" makes a steady tone, like a tuning fork. We slide its
+//     pitch up and down and fade its volume in and out to make animal-ish noises.
+//   - "noise" is random static (like "shhh"). Filtered, it sounds like
+//     breath, wind, a roar or fluttering wings.
+//
+// Pitch is measured in Hz (vibrations per second): 100 is low like a growl,
+// 1000 is a high beep, 2000+ is a squeak or a chime.
+//
+// To give a new pet a sound, add an entry to SOUNDS with the same id as
+// the species in species.js.
+
+let audioContext = null;     // created the first time a sound plays
+let lastSoundTime = 0;       // so sounds don't pile up if you wiggle the mouse
+
+function getAudio() {
+  if (audioContext === null) {
+    audioContext = new AudioContext();
+  }
+  // Browsers keep audio "suspended" until you've clicked or pressed a key on
+  // the page, so a sound can't blast at you the moment a page opens.
+  if (audioContext.state === "suspended") {
+    audioContext.resume();
+  }
+  return audioContext;
+}
+
+// Plays one tone. The {...} means you pass options by name, for example:
+//   tone({ pitches: [[0, 400], [0.3, 800]], wave: "triangle" })
+//     pitches - a list of [seconds, pitch] pairs; the pitch slides between them
+//     wave    - "sine" (soft), "triangle" (flute-y), "square" (beepy), "sawtooth" (buzzy)
+//     start   - seconds to wait before playing
+//     volume  - 0 to 1. Keep it low!
+//     wobble  - how much the pitch shakes (vibrato). 0 = steady
+//     muffle  - removes sound above this pitch, which makes buzzy waves softer
+function tone({ pitches, wave = "sine", start = 0, volume = 0.15, wobble = 0, muffle = 5000 }) {
+  const audio = getAudio();
+  const begin = audio.currentTime + start;
+  const length = pitches[pitches.length - 1][0];
+
+  const oscillator = audio.createOscillator();
+  oscillator.type = wave;
+  oscillator.frequency.setValueAtTime(pitches[0][1], begin);
+  for (const [time, pitch] of pitches.slice(1)) {
+    oscillator.frequency.exponentialRampToValueAtTime(pitch, begin + time);
+  }
+
+  if (wobble > 0) {
+    // A second, very slow oscillator that shakes the first one's pitch
+    const shaker = audio.createOscillator();
+    const shakeAmount = audio.createGain();
+    shaker.frequency.value = 7;              // 7 shakes per second
+    shakeAmount.gain.value = wobble;
+    shaker.connect(shakeAmount).connect(oscillator.frequency);
+    shaker.start(begin);
+    shaker.stop(begin + length + 0.05);
+  }
+
+  const filter = audio.createBiquadFilter();
+  filter.type = "lowpass";
+  filter.frequency.value = muffle;
+
+  // Volume: fade in quickly, hold, then fade out (so it doesn't click)
+  const volumeControl = audio.createGain();
+  volumeControl.gain.setValueAtTime(0.0001, begin);
+  volumeControl.gain.exponentialRampToValueAtTime(volume, begin + Math.min(0.03, length / 3));
+  volumeControl.gain.setValueAtTime(volume, begin + length * 0.7);
+  volumeControl.gain.exponentialRampToValueAtTime(0.0001, begin + length);
+
+  // Connect the pieces like cables: oscillator -> filter -> volume -> speakers
+  oscillator.connect(filter).connect(volumeControl).connect(audio.destination);
+  oscillator.start(begin);
+  oscillator.stop(begin + length + 0.05);
+}
+
+// Plays a burst of filtered noise. The filter sweeps from one pitch to another.
+//   kind - "lowpass" (rumbly), "highpass" (hissy) or "bandpass" (whooshy)
+function noise({ length, start = 0, volume = 0.15, from = 1000, to = 1000, kind = "lowpass" }) {
+  const audio = getAudio();
+  const begin = audio.currentTime + start;
+
+  // Fill a sound buffer with random numbers: that's what static is
+  const buffer = audio.createBuffer(1, Math.ceil(audio.sampleRate * length), audio.sampleRate);
+  const samples = buffer.getChannelData(0);
+  for (let i = 0; i < samples.length; i++) {
+    samples[i] = Math.random() * 2 - 1;    // a random number from -1 to 1
+  }
+  const source = audio.createBufferSource();
+  source.buffer = buffer;
+
+  const filter = audio.createBiquadFilter();
+  filter.type = kind;
+  filter.frequency.setValueAtTime(from, begin);
+  filter.frequency.exponentialRampToValueAtTime(to, begin + length);
+
+  const volumeControl = audio.createGain();
+  volumeControl.gain.setValueAtTime(0.0001, begin);
+  volumeControl.gain.exponentialRampToValueAtTime(volume, begin + 0.03);
+  volumeControl.gain.exponentialRampToValueAtTime(0.0001, begin + length);
+
+  source.connect(filter).connect(volumeControl).connect(audio.destination);
+  source.start(begin);
+}
+
+// A quick sparkly run of notes going up (C, E, G, C).
+function chime(start = 0, volume = 0.07) {
+  const notes = [1047, 1319, 1568, 2093];
+  notes.forEach(function (pitch, i) {
+    tone({ pitches: [[0, pitch], [0.35, pitch]], start: start + i * 0.08, volume: volume });
+  });
+}
+
+// ===== The sounds, one per species id =====
+const SOUNDS = {
+  // --- Real animals ---
+  fox() {        // two quick yips
+    tone({ pitches: [[0, 700], [0.08, 1300]], wave: "triangle", volume: 0.12 });
+    tone({ pitches: [[0, 760], [0.08, 1400]], wave: "triangle", start: 0.13, volume: 0.12 });
+  },
+  cat() {        // meow: up, then down, with a little wobble
+    tone({ pitches: [[0, 450], [0.15, 760], [0.45, 420]], wave: "sawtooth", muffle: 1400, volume: 0.1, wobble: 8 });
+  },
+  bunny() {      // a tiny squeak, then two foot thumps
+    tone({ pitches: [[0, 1400], [0.07, 1900]], volume: 0.07 });
+    tone({ pitches: [[0, 150], [0.09, 70]], start: 0.14, volume: 0.35 });
+    tone({ pitches: [[0, 150], [0.09, 70]], start: 0.28, volume: 0.35 });
+  },
+  bear() {       // a low, friendly grumble
+    tone({ pitches: [[0, 110], [0.3, 96], [0.6, 82]], wave: "sawtooth", muffle: 500, volume: 0.22, wobble: 14 });
+  },
+  owl() {        // hoo... hoooo
+    tone({ pitches: [[0, 420], [0.25, 385]], volume: 0.2 });
+    tone({ pitches: [[0, 440], [0.45, 360]], start: 0.35, volume: 0.2 });
+  },
+  penguin() {    // honky squawks
+    tone({ pitches: [[0, 320], [0.1, 540], [0.3, 340]], wave: "square", muffle: 1200, volume: 0.07 });
+    tone({ pitches: [[0, 340], [0.08, 560], [0.2, 380]], wave: "square", muffle: 1200, start: 0.35, volume: 0.07 });
+  },
+
+  // --- Mythical creatures ---
+  dragon() {     // a small (but fierce) roar
+    noise({ length: 0.7, from: 1500, to: 200, volume: 0.25 });
+    tone({ pitches: [[0, 170], [0.7, 55]], wave: "sawtooth", muffle: 700, volume: 0.16, wobble: 20 });
+  },
+  unicorn() {    // a magical sparkle
+    chime(0, 0.08);
+    tone({ pitches: [[0, 2637], [0.5, 2637]], start: 0.32, volume: 0.04, wobble: 30 });
+  },
+  phoenix() {    // a rising, shimmering whistle
+    tone({ pitches: [[0, 800], [0.5, 2200]], volume: 0.1, wobble: 30 });
+    tone({ pitches: [[0, 1200], [0.5, 3000]], wave: "triangle", start: 0.05, volume: 0.04 });
+    noise({ length: 0.5, from: 4000, to: 8000, kind: "highpass", volume: 0.03 });
+  },
+  spiritfox() {  // a ghostly call that echoes
+    tone({ pitches: [[0, 660], [0.6, 880]], wave: "triangle", wobble: 12, volume: 0.1 });
+    tone({ pitches: [[0, 660], [0.6, 880]], wave: "triangle", wobble: 12, start: 0.2, volume: 0.04 });
+    tone({ pitches: [[0, 660], [0.6, 880]], wave: "triangle", wobble: 12, start: 0.4, volume: 0.015 });
+  },
+  kraken() {     // bubbly blubs
+    for (let i = 0; i < 5; i++) {
+      const pitch = 300 + Math.random() * 250;   // a slightly different bubble each time
+      tone({ pitches: [[0, pitch], [0.08, 140]], start: i * 0.09, volume: 0.16 });
+    }
+  },
+  jackalope() {  // a springy "boing"
+    tone({ pitches: [[0, 300], [0.15, 900], [0.35, 500]], wobble: 25, volume: 0.12 });
+  },
+
+  // --- Secret creatures ---
+  moonmoth() {   // fluttering wings and a soft twinkle
+    noise({ length: 0.4, from: 3000, to: 5000, kind: "bandpass", volume: 0.06 });
+    tone({ pitches: [[0, 1568], [0.4, 1568]], start: 0.12, volume: 0.05 });
+    tone({ pitches: [[0, 2093], [0.4, 2093]], start: 0.24, volume: 0.04 });
+  },
+  cloudwhale() { // a slow whale song
+    tone({ pitches: [[0, 260], [0.4, 480], [1.1, 240]], wobble: 6, volume: 0.18 });
+  },
+  mossgolem() {  // a deep rumble and a stony clack
+    tone({ pitches: [[0, 80], [0.6, 58]], wave: "triangle", volume: 0.35 });
+    noise({ length: 0.15, start: 0.3, from: 900, to: 300, volume: 0.25 });
+  },
+  galaxycat() {  // a cosmic meow with an echo and a sparkle
+    tone({ pitches: [[0, 560], [0.15, 900], [0.45, 520]], wave: "triangle", volume: 0.1, wobble: 8 });
+    tone({ pitches: [[0, 560], [0.15, 900], [0.45, 520]], wave: "triangle", start: 0.25, volume: 0.035, wobble: 8 });
+    chime(0.5, 0.04);
+  },
+
+  // --- Other sounds ---
+  egg() {        // tok tok
+    tone({ pitches: [[0, 900], [0.05, 650]], volume: 0.12 });
+    tone({ pitches: [[0, 950], [0.05, 680]], start: 0.12, volume: 0.12 });
+  },
+  hatch() {      // a crack, then a sparkle
+    noise({ length: 0.12, from: 3000, to: 800, kind: "bandpass", volume: 0.3 });
+    chime(0.1, 0.08);
+  },
+};
+
+// Plays a sound by name, unless sound is switched off.
+// "force" skips the short wait between sounds (used when you click).
+function playSound(name, force = false) {
+  if (!data.soundOn || SOUNDS[name] === undefined) {
+    return;
+  }
+  const now = Date.now();
+  if (!force && now - lastSoundTime < 500) {
+    return;                    // a sound just played: don't stack them up
+  }
+  lastSoundTime = now;
+  SOUNDS[name]();
+}

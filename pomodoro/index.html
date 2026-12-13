@@ -30,11 +30,18 @@
 
       <h2>Mythical creatures</h2>
       <div class="choices" id="choices-mythical"></div>
+
+      <h2>Secret eggs</h2>
+      <p class="picker-help">Unlocked by study streaks. Once unlocked, they're yours forever.</p>
+      <div class="choices" id="choices-secret"></div>
     </section>
 
     <!-- ===== The pet and the timer ===== -->
     <section id="app" hidden>
-      <div class="pet-area">
+      <div class="pet-area" id="pet-area">
+        <!-- The daily streak. JavaScript fills it in (showStreak in script.js). -->
+        <p class="streak" id="streak"></p>
+
         <!--
           The pet is drawn with SVG, a way to draw shapes with code.
           JavaScript fills it in for the species you picked (buildPetSVG in script.js).
@@ -79,7 +86,11 @@
       <!-- aria-live makes screen readers announce it when this text changes -->
       <p class="message" id="message" aria-live="polite"></p>
       <p class="count">Focus sessions done: <span id="count">0</span></p>
-      <button class="small-button collection-button" id="collection-button">Collection</button>
+      <p>
+        <button class="small-button collection-button" id="collection-button">Collection</button>
+        <!-- Turns pet sounds on and off. JavaScript sets the text. -->
+        <button class="small-button collection-button" id="sound-button">Sound</button>
+      </p>
 
       <!-- ===== The collection =====
            Every species: in colour once you've raised one to Graduate,
@@ -98,6 +109,7 @@
 
   <!-- species.js must load first: script.js uses the SPECIES list it creates -->
   <script src="species.js"></script>
+  <script src="sounds.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

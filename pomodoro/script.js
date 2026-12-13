@@ -5,6 +5,7 @@
 // "const" means the value never changes (like "final" in Java).
 const FOCUS_MINUTES = 25;
 const BREAK_MINUTES = 5;
+const SHINY_CHANCE = 1 / 20;   // each egg has a 1 in 20 chance to hatch shiny
 
 // The pet's stages, and how much XP it needs to reach each one.
 // This is an array of objects: a bit like an array of small Java objects
@@ -29,8 +30,15 @@ const SAVE_KEY = "study-pet-save";
 //   shelf         - a list (array) of your graduated pets: [{ species, name, graduatedOn }, ...]
 //   lastStudyDay  - the last day you finished a focus session, like "2026-12-12"
 //   totalSessions - how many focus sessions you've finished, ever
+//   streak        - how many days in a row you've studied (up to lastStudyDay)
+//   bestStreak    - your longest streak ever. Secret eggs unlock from this,
+//                   so they stay unlocked even if your streak breaks.
 function loadData() {
-  const defaults = { pet: null, shelf: [], lastStudyDay: null, totalSessions: 0 };
+  const defaults = {
+    pet: null, shelf: [], lastStudyDay: null, totalSessions: 0,
+    streak: 0, bestStreak: 0,
+    soundOn: true,             // pet sounds on or off
+  };
   const savedText = localStorage.getItem(SAVE_KEY);
   if (savedText === null) {
     return defaults;           // first visit: nothing saved yet
@@ -64,6 +72,10 @@ const picker = document.getElementById("picker");
 const app = document.getElementById("app");
 const choicesReal = document.getElementById("choices-real");
 const choicesMythical = document.getElementById("choices-mythical");
+const choicesSecret = document.getElementById("choices-secret");
+const streakText = document.getElementById("streak");
+const petArea = document.getElementById("pet-area");
+const soundButton = document.getElementById("sound-button");
 const changeEggButton = document.getElementById("change-egg-button");
 
 const pet = document.getElementById("pet");
@@ -103,7 +115,69 @@ function daysSince(dayString) {
   return Math.round((now - then) / MS_PER_DAY);
 }
 
-// ===== 5. The pet =====
+// ===== 5. The streak =====
+
+// Your streak right now. If you last studied today or yesterday it's still
+// going; if you missed a whole day, it's broken and back to 0.
+function currentStreak() {
+  if (data.lastStudyDay === null || daysSince(data.lastStudyDay) > 1) {
+    return 0;
+  }
+  return data.streak;
+}
+
+// Called when you finish a focus session. Gives back a list of any
+// secret species that this session unlocked (usually an empty list).
+function updateStreak() {
+  if (data.lastStudyDay === null || daysSince(data.lastStudyDay) > 1) {
+    data.streak = 1;                       // first day, or starting over
+  } else if (daysSince(data.lastStudyDay) === 1) {
+    data.streak = data.streak + 1;         // studied yesterday: keep it going
+  }
+  // (If you already studied today, the streak doesn't change.)
+
+  const oldBest = data.bestStreak;
+  data.bestStreak = Math.max(data.bestStreak, data.streak);
+
+  // Which secret species did we just pass the unlock point for?
+  return SPECIES.filter(function (s) {
+    return s.unlockAt !== undefined && oldBest < s.unlockAt && data.bestStreak >= s.unlockAt;
+  });
+}
+
+// Can you pick this species? Normal species: always. Secret ones: once your
+// best streak is long enough.
+function isUnlocked(species) {
+  return species.unlockAt === undefined || data.bestStreak >= species.unlockAt;
+}
+
+// The next secret species still locked, or undefined if you've unlocked them all.
+function nextUnlock() {
+  return SPECIES.find(function (s) { return !isUnlocked(s); });
+}
+
+// Shows the streak above the pet, with a hint about the next secret egg.
+function showStreak() {
+  const streak = currentStreak();
+  let text;
+  if (streak === 0) {
+    text = "Finish a session today to start a streak";
+  } else {
+    text = "🔥 " + streak + "-day streak";
+  }
+  if (data.bestStreak > streak) {
+    text += " · best " + data.bestStreak;
+  }
+
+  const next = nextUnlock();
+  if (next !== undefined) {
+    const daysToGo = next.unlockAt - streak;
+    text += " · " + daysToGo + (daysToGo === 1 ? " day" : " days") + " to a secret egg";
+  }
+  streakText.textContent = text;
+}
+
+// ===== 6. The pet =====
 
 // Blends colour a towards colour b. amount 0 gives a, amount 1 gives b.
 // Colours are "#rrggbb": three pairs of hex digits for red, green and blue.
@@ -121,11 +195,29 @@ function mixColor(a, b, amount) {
 const INK = "#3d2a1e";       // the dark brown used for eyes and mouths
 let drawingCount = 0;        // gives every drawing its own ids (see below)
 
+// How a shiny pet's colours change.
+// Most species: shift every colour around the colour wheel (a "hue rotation").
+// Grey or black-and-white species have no colour to shift, so they use
+// shinyTint instead: the drawing is re-coloured in shades of that tint.
+function shinyColorChange(species) {
+  if (species.shinyTint === undefined) {
+    return `<feColorMatrix type="hueRotate" values="${species.shinyHue || 150}" />`;
+  }
+  // A colour matrix: each new colour channel = tint amount x brightness.
+  // (0.3, 0.59, 0.11 are how bright red, green and blue look to our eyes.)
+  const rows = [1, 3, 5].map(function (i) {
+    const amount = (parseInt(species.shinyTint.slice(i, i + 2), 16) / 255) * 1.25;
+    return `${0.3 * amount} ${0.59 * amount} ${0.11 * amount} 0 0`;
+  });
+  return `<feColorMatrix type="matrix" values="${rows.join(" ")} 0 0 0 1 0" />`;
+}
+
 // Builds the SVG drawing for one species, as a string of SVG code.
 // The `...` quotes are "template literals": ${...} inside them is replaced
 // by the value of the code between the braces.
 // Shapes are drawn in order, so later ones appear in front of earlier ones.
-function buildPetSVG(species) {
+// "shiny = false" means: if you don't pass a second value, shiny is false.
+function buildPetSVG(species, shiny = false) {
   // Gradients and clip shapes need an id, and ids must be unique on the page.
   // The picker shows 12 drawings at once, so each drawing gets its own number.
   drawingCount = drawingCount + 1;
@@ -141,7 +233,30 @@ function buildPetSVG(species) {
       <path class="mouth mouth-sad" d="M90 140 Q100 131 110 140" />
     </g>`;
 
+  // Secret pets get a soft glowing circle behind them.
+  // Secret AND shiny pets get twinkling sparkles (gold ones for shinies).
+  const star = "l2 -6 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 z";   // a 4-point star shape
+  let glow = "";
+  if (species.glow) {
+    glow = `<circle class="glow" cx="100" cy="124" r="96" fill="url(#${id}-glow)" />`;
+  }
+  if (species.glow || shiny) {
+    const sparkleColor = shiny ? "#e8a91c" : mixColor(species.glow, "#000000", 0.2);
+    glow += `
+      <g class="sparkles" fill="${sparkleColor}">
+        <path d="M22 70 ${star}" />
+        <path d="M168 46 ${star}" />
+        <path d="M180 150 ${star}" />
+        <path d="M10 140 ${star}" />
+      </g>`;
+  }
+
+  // Shiny pets have their colours shifted around the colour wheel ("hue").
+  // Each species can choose its own shift with shinyHue; the default is 150 degrees.
+  const shinyFilter = shiny ? `filter="url(#${id}-shiny)"` : "";
+
   let drawing = `
+    ${glow}
     <ellipse class="shadow" cx="100" cy="190" rx="54" ry="7" />
 
     <g class="egg">
@@ -152,7 +267,7 @@ function buildPetSVG(species) {
       <ellipse cx="80" cy="88" rx="12" ry="7" transform="rotate(-30 80 88)" fill="white" opacity="0.5" />
     </g>
 
-    <g class="grow">
+    <g class="grow" ${shinyFilter}>
       <g class="bounce" filter="url(#${id}-shadow)">
         <g class="back">${species.back || ""}</g>
         <g class="ears">${species.ears || ""}</g>
@@ -233,8 +348,13 @@ function buildPetSVG(species) {
   return `
     <defs>
       ${Object.values(gradients).join("")}
+      <radialGradient id="${id}-glow">
+        <stop offset="0%" stop-color="${species.glow || "#ffffff"}" stop-opacity="0.9" />
+        <stop offset="100%" stop-color="${species.glow || "#ffffff"}" stop-opacity="0" />
+      </radialGradient>
       <clipPath id="${id}-clip"><path d="${body}" /></clipPath>
       <filter id="${id}-blur"><feGaussianBlur stdDeviation="3" /></filter>
+      <filter id="${id}-shiny" color-interpolation-filters="sRGB">${shinyColorChange(species)}</filter>
       <filter id="${id}-shadow" x="-30%" y="-30%" width="160%" height="160%">
         <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#7a3c14" flood-opacity="0.2" />
       </filter>
@@ -242,7 +362,7 @@ function buildPetSVG(species) {
     ${drawing}`;
 }
 
-// ===== 6. The collection shelf =====
+// ===== 7. The collection shelf =====
 
 // Has this species ever graduated? .some() checks whether ANY item in the
 // list matches, like a for-loop that stops at the first match.
@@ -277,16 +397,25 @@ function buildCollection() {
              aria-hidden="true">${buildPetSVG(species)}</svg>
         <span>???</span>`;
     } else {
-      // .map() turns each shelf entry into just its name; .join() glues them with commas
-      const names = raised.map(function (entry) { return entry.name; }).join(", ");
+      // .map() turns each shelf entry into its name (with ✨ if it was shiny);
+      // .join() glues them together with commas
+      const names = raised.map(function (entry) {
+        return entry.shiny ? "✨" + entry.name : entry.name;
+      }).join(", ");
       const times = raised.length > 1 ? " ×" + raised.length : "";
+      // If you've raised a shiny one, show the shiny version
+      const hasShiny = raised.some(function (entry) { return entry.shiny; });
       item.className = "choice";
       item.title = names;                  // shows the names when you hover
       item.innerHTML = `
         <svg class="pet" viewBox="0 0 200 200" data-stage="graduate" data-mood="happy" data-state="idle"
-             aria-hidden="true">${buildPetSVG(species)}</svg>
+             aria-hidden="true">${buildPetSVG(species, hasShiny)}</svg>
         <span>${species.name}${times}</span>
         <small>${names}</small>`;
+      // Hover to hear it
+      item.addEventListener("mouseenter", function () {
+        playSound(species.id);
+      });
     }
     collectionGrid.appendChild(item);
   }
@@ -310,6 +439,7 @@ function hatchNewEgg() {
   data.shelf.push({                        // push() adds to the end of a list
     species: data.pet.species,
     name: data.pet.name,
+    shiny: data.pet.shiny === true,
     graduatedOn: todayString(),
   });
   data.pet = null;
@@ -325,7 +455,7 @@ function hatchNewEgg() {
 
 newEggButton.addEventListener("click", hatchNewEgg);
 
-// ===== 7. The egg picker =====
+// ===== 8. The egg picker =====
 
 // Cute default names for new pets. You can always rename them.
 const NAMES = ["Mochi", "Biscuit", "Pip", "Nugget", "Maple", "Pebble", "Sprout",
@@ -339,27 +469,51 @@ function randomName() {
 
 // Fills the picker with one button per species.
 function buildPicker() {
-  choicesReal.innerHTML = "";              // empty both grids first
+  choicesReal.innerHTML = "";              // empty all three grids first
   choicesMythical.innerHTML = "";
+  choicesSecret.innerHTML = "";
   for (const species of SPECIES) {         // like Java's "for (Species s : SPECIES)"
     const button = document.createElement("button");
     button.className = "choice";
-    // A small label on species you've already raised to Graduate
-    const badge = isCollected(species.id) ? `<small class="badge">Collected</small>` : "";
-    // Each button shows the pet as a Teen, so you can see what it grows into
-    button.innerHTML = `
+    const drawing = `
       <svg class="pet" viewBox="0 0 200 200" data-stage="teen" data-mood="happy" data-state="idle"
-           aria-hidden="true">${buildPetSVG(species)}</svg>
-      <span>${species.name}</span>
-      ${badge}`;
-    button.addEventListener("click", function () {
-      pickSpecies(species);
-    });
+           aria-hidden="true">${buildPetSVG(species)}</svg>`;
+
+    if (!isUnlocked(species)) {
+      // Locked secret egg: a silhouette with what you need to unlock it.
+      // "disabled" means the button can't be clicked.
+      button.className = "choice locked";
+      button.disabled = true;
+      button.innerHTML = `${drawing}
+        <span>???</span>
+        <small>Reach a ${species.unlockAt}-day streak</small>`;
+    } else {
+      // A small label on species you've already raised to Graduate
+      let badge = "";
+      if (isCollected(species.id)) {
+        badge = `<small class="badge">Collected</small>`;
+      } else if (species.type === "secret") {
+        badge = `<small class="badge">Unlocked!</small>`;
+      }
+      // Each button shows the pet as a Teen, so you can see what it grows into
+      button.innerHTML = `${drawing}
+        <span>${species.name}</span>
+        ${badge}`;
+      button.addEventListener("click", function () {
+        pickSpecies(species);
+      });
+      // Hover over a pet to hear it
+      button.addEventListener("mouseenter", function () {
+        playSound(species.id);
+      });
+    }
 
     if (species.type === "real") {
       choicesReal.appendChild(button);
-    } else {
+    } else if (species.type === "mythical") {
       choicesMythical.appendChild(button);
+    } else {
+      choicesSecret.appendChild(button);
     }
   }
 }
@@ -379,7 +533,8 @@ function showPicker(show) {
 function pickSpecies(species) {
   if (data.pet === null) {
     // A brand-new pet: an object with its species, a name and no XP yet
-    data.pet = { species: species.id, name: randomName(), xp: 0 };
+    // (Whether it's shiny is decided later, when it hatches.)
+    data.pet = { species: species.id, name: randomName(), xp: 0, shiny: false };
   } else {
     // "Change egg": keep the name, just swap the species
     data.pet.species = species.id;
@@ -434,7 +589,10 @@ function updatePet() {
   // Once it's a Graduate, you can move it to the shelf and start a new egg
   newEggButton.hidden = nextStage !== undefined;
 
-  const speciesName = findSpecies(data.pet.species).name;   // e.g. "Dragon"
+  let speciesName = findSpecies(data.pet.species).name;     // e.g. "Dragon"
+  if (data.pet.shiny) {
+    speciesName = "✨Shiny " + speciesName;
+  }
   if (stageIndex === 0) {
     petStatusText.textContent = speciesName + " egg · waiting to hatch";
   } else if (mood === "happy") {
@@ -461,6 +619,7 @@ function updatePet() {
   }
 
   countText.textContent = data.totalSessions;
+  showStreak();
 }
 
 // Makes the pet jump for a few seconds, then go back to the given state.
@@ -478,14 +637,28 @@ function rewardFocusSession() {
 
   data.pet.xp = data.pet.xp + FOCUS_MINUTES;   // 1 XP per focused minute
   data.totalSessions = data.totalSessions + 1;
+  const unlocked = updateStreak();             // must run BEFORE lastStudyDay changes
   data.lastStudyDay = todayString();
   saveData();
 
   const newStage = getStageIndex(data.pet.xp);
   const lastStage = STAGES.length - 1;
   if (newStage > oldStage && oldStage === 0) {
-    message.textContent = "Your egg hatched into a baby " + findSpecies(data.pet.species).name
-      + "! Say hi to " + data.pet.name + "!";
+    // It hatched! Roll the dice: is it a rare shiny?
+    const species = findSpecies(data.pet.species);
+    data.pet.shiny = Math.random() < SHINY_CHANCE;
+    saveData();
+    pet.innerHTML = buildPetSVG(species, data.pet.shiny);   // redraw (shiny or not)
+
+    if (data.pet.shiny) {
+      message.textContent = "✨ WOW! Your egg hatched into a rare SHINY " + species.name
+        + "! Say hi to " + data.pet.name + "!";
+    } else {
+      message.textContent = "Your egg hatched into a baby " + species.name
+        + "! Say hi to " + data.pet.name + "!";
+    }
+    playSound("hatch", true);
+    setTimeout(function () { playSound(species.id, true); }, 700);
   } else if (newStage > oldStage && newStage === lastStage) {
     message.textContent = data.pet.name + " graduated! When you're ready, move them to your "
       + "collection and hatch a new egg.";
@@ -494,6 +667,13 @@ function rewardFocusSession() {
   } else {
     message.textContent = "+" + FOCUS_MINUTES + " XP! " + data.pet.name + " is proud of you. Take a break.";
   }
+
+  // Tell them about any secret egg they just unlocked
+  for (const species of unlocked) {
+    message.textContent += " 🔓 " + data.streak + "-day streak! You unlocked a secret egg: the "
+      + species.name + ".";
+  }
+  showStreak();
   updatePet();
   celebrate("idle");
 }
@@ -514,7 +694,51 @@ changeEggButton.addEventListener("click", function () {
   showPicker(true);
 });
 
-// ===== 8. The timer =====
+// The sound your pet makes right now (eggs just go "tok tok")
+function currentSound() {
+  return pet.dataset.stage === "egg" ? "egg" : data.pet.species;
+}
+
+// Hover over your pet to hear it
+pet.addEventListener("mouseenter", function () {
+  playSound(currentSound());
+});
+
+// Click your pet to pet it: it plays its sound, hearts float up, and it does a
+// happy hop (unless it's busy studying with you).
+pet.addEventListener("click", function () {
+  playSound(currentSound(), true);
+  for (let i = 0; i < 3; i++) {
+    const heart = document.createElement("span");
+    heart.className = "heart";
+    heart.textContent = pet.dataset.stage === "egg" ? "✨" : "♥";
+    // Spread the hearts out a little, and start each one a moment apart
+    heart.style.left = (40 + Math.random() * 20) + "%";
+    heart.style.animationDelay = (i * 0.15) + "s";
+    petArea.appendChild(heart);
+    // When its float-up animation ends, remove the heart from the page
+    heart.addEventListener("animationend", function () { heart.remove(); });
+  }
+  if (pet.dataset.state === "idle") {
+    pet.dataset.state = "celebrate";
+    setTimeout(function () {
+      if (pet.dataset.state === "celebrate") pet.dataset.state = "idle";
+    }, 900);
+  }
+});
+
+// The sound on/off button
+function showSoundButton() {
+  soundButton.textContent = data.soundOn ? "🔊 Sound on" : "🔇 Sound off";
+}
+soundButton.addEventListener("click", function () {
+  data.soundOn = !data.soundOn;
+  saveData();
+  showSoundButton();
+  playSound(data.pet ? currentSound() : "egg", true);   // a little sample when you turn it on
+});
+
+// ===== 9. The timer =====
 let isFocus = true;                        // true = focus time, false = break time
 let secondsLeft = FOCUS_MINUTES * 60;
 let endTime = null;                        // the clock time when this period ends
@@ -611,9 +835,10 @@ resetButton.addEventListener("click", function () {
   updateScreen();
 });
 
-// ===== 9. Start-up =====
+// ===== 10. Start-up =====
 // Runs once when the page loads.
 updateScreen();
+showSoundButton();
 buildCollection();
 
 if (data.pet === null || findSpecies(data.pet.species) === undefined) {
@@ -621,7 +846,7 @@ if (data.pet === null || findSpecies(data.pet.species) === undefined) {
   data.pet = null;
   showPicker(true);
 } else {
-  pet.innerHTML = buildPetSVG(findSpecies(data.pet.species));
+  pet.innerHTML = buildPetSVG(findSpecies(data.pet.species), data.pet.shiny);
   showPicker(false);
   updatePet();
   if (data.totalSessions > 0) {

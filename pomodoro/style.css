@@ -13,7 +13,30 @@
 /* ===== The pet ===== */
 
 .pet-area {
+  position: relative;                /* so the hearts can be placed inside it */
   margin: 16px 0 24px;
+}
+
+/* The main pet can be clicked (petted) */
+#pet {
+  cursor: pointer;
+}
+
+/* Hearts that float up when you pet your pet.
+   "position: absolute" places them freely inside .pet-area. */
+@keyframes float-up {
+  0%   { opacity: 0; transform: translateY(0) scale(0.6); }
+  20%  { opacity: 1; transform: translateY(-20px) scale(1.1); }
+  100% { opacity: 0; transform: translateY(-110px) scale(0.9); }
+}
+.heart {
+  position: absolute;
+  top: 110px;
+  color: #ff6b8a;
+  font-size: 1.6rem;
+  pointer-events: none;              /* hearts can't block clicks */
+  opacity: 0;
+  animation: float-up 1.2s ease-out forwards;
 }
 
 .pet {
@@ -140,6 +163,33 @@
 /* Happy jumping after a finished session */
 .pet[data-state="celebrate"] .bounce {
   animation: jump 0.9s ease-out infinite;
+}
+
+/* The glow behind secret pets gently pulses */
+@keyframes pulse {
+  0%, 100% { opacity: 0.6; transform: scale(0.95); }
+  50%      { opacity: 1; transform: scale(1.05); }
+}
+.glow {
+  transform-origin: 100px 124px;
+  animation: pulse 3s ease-in-out infinite;
+}
+
+/* Sparkles fade in and out, each one at a different moment */
+@keyframes twinkle {
+  0%, 100% { opacity: 0; }
+  50%      { opacity: 1; }
+}
+.sparkles path {
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+.sparkles path:nth-child(2) { animation-delay: 0.6s; }   /* nth-child(2) = the 2nd sparkle */
+.sparkles path:nth-child(3) { animation-delay: 1.2s; }
+.sparkles path:nth-child(4) { animation-delay: 1.8s; }
+
+.undiscovered .sparkles,
+.locked .sparkles {
+  display: none;
 }
 
 .egg {
@@ -312,12 +362,42 @@
   font-weight: 400;
 }
 
-/* Undiscovered species: "filter" turns the drawing into a faint dark shadow */
-.undiscovered .pet {
+/* Undiscovered or locked species: "filter" turns the drawing into a faint dark shadow */
+.undiscovered .pet,
+.locked .pet {
   filter: brightness(0) opacity(0.15);
 }
-.undiscovered span {
+.undiscovered span,
+.locked span {
   color: var(--muted);
+}
+/* No glow on silhouettes: it would show up as a dark blob */
+.undiscovered .glow,
+.locked .glow {
+  display: none;
+}
+/* Locked eggs can't be clicked, so they don't lift on hover */
+.choice.locked {
+  cursor: not-allowed;
+}
+.choice.locked:hover {
+  border-color: transparent;
+  transform: none;
+}
+.choice.locked:hover .bounce {
+  animation: none;
+}
+
+/* ===== The streak ===== */
+.streak {
+  display: inline-block;
+  margin: 0 0 4px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--bg-top);
+  color: var(--accent-dark);
+  font-size: 0.85rem;
+  font-weight: 600;
 }
 
 /* ===== The timer ===== */

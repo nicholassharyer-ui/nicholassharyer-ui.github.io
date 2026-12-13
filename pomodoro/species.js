@@ -12,6 +12,10 @@
 //   back          - tails, wings and so on, behind the body, appear at Teen
 //   markings      - patterns ON the body (bellies, stripes, face masks)
 //   face          - details over the face (noses, beaks, whiskers)
+//   glow          - (secret pets) colour of the soft glow around them
+//   unlockAt      - (secret pets) the best streak, in days, needed to unlock the egg
+//   shinyHue      - how far shiny pets shift their colours (0-360, default 150)
+//   shinyTint     - for grey pets: shinies are re-coloured in this colour instead
 //
 // The drawings use SVG shapes on a 200 x 200 grid. The eyes are at
 // (76, 112) and (124, 112), and the feet stand on the ground at y = 186.
@@ -64,7 +68,7 @@ const SPECIES = [
   },
   {
     id: "cat", name: "Cat", type: "real", shape: "round",
-    body: "#a49c98",
+    body: "#a49c98", shinyTint: "#ffb3d9",
     egg: { shell: "#f1ece8", spots: "#847a76" },
     ears: `
       <polygon points="48,104 50,44 92,74" fill="#a49c98" stroke="ink" />
@@ -143,7 +147,7 @@ const SPECIES = [
   },
   {
     id: "penguin", name: "Penguin", type: "real", shape: "pear",
-    body: "#3f4a5e", feet: "#f2a93b", noMouth: true,
+    body: "#3f4a5e", feet: "#f2a93b", noMouth: true, shinyTint: "#9cc8ff",
     egg: { shell: "#e9edf3", spots: "#3f4a5e" },
     ears: `
       <ellipse cx="42" cy="144" rx="12" ry="28" transform="rotate(25 42 144)" fill="#3f4a5e" stroke="ink" />
@@ -287,6 +291,122 @@ const SPECIES = [
       <circle cx="158" cy="168" r="14" fill="#fffaf4" stroke="ink" />`,
     markings: `<ellipse cx="100" cy="158" rx="32" ry="26" fill="#f3e3cc" />`,
     face: `<ellipse cx="100" cy="124" rx="5" ry="3.5" fill="#ff8f80" />`,
+  },
+
+  // ===== Secret creatures =====
+  // Unlocked by reaching a study streak. They glow to show they're special.
+  {
+    id: "moonmoth", name: "Moon Moth", type: "secret", unlockAt: 3, shape: "round",
+    body: "#f3edc8", glow: "#fff3a6",
+    egg: { shell: "#fdfbea", spots: "#b7e4d8" },
+    ears: `
+      ${tube("M88 70 Q80 44 66 32", "#8a7a5a", 3)}
+      ${tube("M112 70 Q120 44 134 32", "#8a7a5a", 3)}
+      <ellipse cx="64" cy="30" rx="9" ry="6" transform="rotate(-30 64 30)" fill="#c9b98a" stroke="ink" />
+      <ellipse cx="136" cy="30" rx="9" ry="6" transform="rotate(30 136 30)" fill="#c9b98a" stroke="ink" />`,
+    back: `
+      <ellipse cx="46" cy="152" rx="24" ry="18" transform="rotate(20 46 152)" fill="#9fd3c7" stroke="ink" />
+      <ellipse cx="154" cy="152" rx="24" ry="18" transform="rotate(-20 154 152)" fill="#9fd3c7" stroke="ink" />
+      <ellipse cx="38" cy="108" rx="36" ry="27" transform="rotate(-20 38 108)" fill="#b7e4d8" stroke="ink" />
+      <ellipse cx="162" cy="108" rx="36" ry="27" transform="rotate(20 162 108)" fill="#b7e4d8" stroke="ink" />
+      <circle cx="32" cy="106" r="10" fill="#fffbe0" />
+      <circle cx="168" cy="106" r="10" fill="#fffbe0" />`,
+    markings: `
+      <ellipse cx="100" cy="166" rx="40" ry="22" fill="#fffdf0" />
+      <circle cx="64" cy="146" r="12" fill="#fffdf0" />
+      <circle cx="82" cy="142" r="12" fill="#fffdf0" />
+      <circle cx="100" cy="141" r="12" fill="#fffdf0" />
+      <circle cx="118" cy="142" r="12" fill="#fffdf0" />
+      <circle cx="136" cy="146" r="12" fill="#fffdf0" />`,
+  },
+  {
+    id: "cloudwhale", name: "Cloud Whale", type: "secret", unlockAt: 7, shape: "wide",
+    body: "#7fb8e8", glow: "#bfe3ff",
+    egg: { shell: "#eef7ff", spots: "#7fb8e8" },
+    back: `
+      <ellipse cx="34" cy="152" rx="12" ry="24" transform="rotate(50 34 152)" fill="#6aa3d6" stroke="ink" />
+      <ellipse cx="166" cy="152" rx="12" ry="24" transform="rotate(-50 166 152)" fill="#6aa3d6" stroke="ink" />
+      <g class="swish">
+        <path d="M156 152 Q176 140 186 116 Q190 134 200 140 Q186 146 184 166 Q176 156 156 162 Z"
+              fill="#7fb8e8" stroke="ink" />
+      </g>`,
+    markings: `
+      <ellipse cx="100" cy="172" rx="48" ry="22" fill="#e6f3ff" />
+      <g stroke="#c4dcf2" stroke-width="2.5" stroke-linecap="round">
+        <line x1="80" y1="158" x2="80" y2="182" />
+        <line x1="100" y1="156" x2="100" y2="184" />
+        <line x1="120" y1="158" x2="120" y2="182" />
+      </g>
+      <circle cx="62" cy="86" r="11" fill="#ffffff" />
+      <circle cx="76" cy="80" r="13" fill="#ffffff" />
+      <circle cx="90" cy="84" r="9" fill="#ffffff" />
+      <circle cx="134" cy="84" r="8" fill="#ffffff" />
+      <circle cx="144" cy="88" r="9" fill="#ffffff" />`,
+    top: `
+      ${tube("M100 70 L100 52", "#bfe3ff", 4)}
+      <circle cx="90" cy="46" r="6" fill="#bfe3ff" stroke="ink" />
+      <circle cx="100" cy="40" r="6" fill="#bfe3ff" stroke="ink" />
+      <circle cx="110" cy="46" r="6" fill="#bfe3ff" stroke="ink" />`,
+  },
+  {
+    id: "mossgolem", name: "Moss Golem", type: "secret", unlockAt: 14, shape: "wide",
+    body: "#9aa3ad", glow: "#7ff0d0", shinyTint: "#d6b8ff",
+    egg: { shell: "#e9ecef", spots: "#7cb35b" },
+    ears: `
+      <circle cx="36" cy="142" r="17" fill="#8a929b" stroke="ink" />
+      <circle cx="164" cy="142" r="17" fill="#8a929b" stroke="ink" />`,
+    back: `
+      <circle cx="26" cy="96" r="8" fill="#8a929b" stroke="ink" />
+      <circle cx="174" cy="96" r="8" fill="#8a929b" stroke="ink" />
+      <circle cx="18" cy="72" r="5" fill="#7ff0d0" />
+      <circle cx="182" cy="72" r="5" fill="#7ff0d0" />`,
+    markings: `
+      <path d="M28 96 C40 68 78 62 100 70 C124 62 160 68 172 96 C150 86 128 92 112 88 C96 96 80 86 64 92 C52 96 40 92 28 96 Z"
+            fill="#7cb35b" />
+      <g stroke="#7d858e" stroke-width="2.5" fill="none" stroke-linecap="round">
+        <path d="M44 150 l10 6 l-4 10" />
+        <path d="M156 146 l-8 8 l6 8" />
+      </g>
+      <g stroke="#5fe0c0" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M100 148 L110 160 L100 172 L90 160 Z" />
+        <circle cx="100" cy="160" r="2" />
+      </g>`,
+    top: `
+      ${tube("M100 72 Q100 58 106 50", "#5f9a43", 3)}
+      <ellipse cx="112" cy="48" rx="9" ry="5" transform="rotate(-25 112 48)" fill="#8fd16a" stroke="ink" />
+      <ellipse cx="96" cy="56" rx="7" ry="4" transform="rotate(30 96 56)" fill="#8fd16a" stroke="ink" />`,
+  },
+  {
+    id: "galaxycat", name: "Galaxy Cat", type: "secret", unlockAt: 30, shape: "round",
+    body: "#3b3f7a", glow: "#b9a7ff",
+    egg: { shell: "#d9d4ff", spots: "#3b3f7a" },
+    ears: `
+      <polygon points="48,104 50,44 92,74" fill="#3b3f7a" stroke="ink" />
+      <polygon points="152,104 150,44 108,74" fill="#3b3f7a" stroke="ink" />
+      <polygon points="60,90 59,60 80,76" fill="#b9a7ff" />
+      <polygon points="140,90 141,60 120,76" fill="#b9a7ff" />`,
+    back: `
+      <g class="swish">
+        ${tube("M146 168 Q190 170 186 128 Q183 106 196 98", "#3b3f7a", 10)}
+        <polygon points="196,84 200,94 210,96 202,102 204,112 196,106 188,112 190,102 182,96 192,94"
+                 fill="#ffe08a" stroke="ink" />
+      </g>`,
+    markings: `
+      <ellipse cx="114" cy="92" rx="28" ry="12" transform="rotate(-15 114 92)" fill="#6a5acd" opacity="0.6" />
+      <ellipse cx="70" cy="168" rx="26" ry="10" transform="rotate(10 70 168)" fill="#6a5acd" opacity="0.5" />
+      <circle cx="76" cy="112" r="16" fill="#6d72c0" />
+      <circle cx="124" cy="112" r="16" fill="#6d72c0" />
+      <ellipse cx="100" cy="134" rx="18" ry="11" fill="#6d72c0" />
+      <path d="M96 74 A11 11 0 1 0 108 94 A8 8 0 1 1 96 74 Z" fill="#ffe08a" />
+      <g fill="#ffffff">
+        <circle cx="52" cy="100" r="2.5" />
+        <circle cx="146" cy="128" r="2" />
+        <circle cx="132" cy="162" r="2.5" />
+        <circle cx="60" cy="146" r="1.8" />
+        <circle cx="150" cy="104" r="1.5" />
+        <circle cx="96" cy="170" r="1.8" />
+      </g>`,
+    face: `<path d="M95 128 L105 128 L100 134 Z" fill="#ffb3d9" />`,
   },
 ];
 
