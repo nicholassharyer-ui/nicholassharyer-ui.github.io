@@ -1252,7 +1252,9 @@ footer a {
 
 /* --- Chunky, squishy buttons ---
    The solid shadow underneath makes them look 3D; pressing one squashes it down. */
-.panel .button {
+/* CHANGED (2026-12-12): the share pop-up's buttons use the same chunky look */
+.panel .button,
+.share-dialog .button {
   padding: 13px 34px;
   font-family: "Fredoka", system-ui, sans-serif;
   font-size: 1.15rem;
@@ -1267,16 +1269,19 @@ footer a {
     0 12px 20px color-mix(in srgb, var(--pet1) 30%, transparent);
   transition: transform 0.12s, box-shadow 0.12s, filter 0.2s;
 }
-.panel .button:hover {
+.panel .button:hover,
+.share-dialog .button:hover {
   background: linear-gradient(160deg, color-mix(in srgb, var(--pet1) 72%, white), var(--pet1));
   filter: brightness(1.07);
   transform: translateY(-2px);
 }
-.panel .button:active {
+.panel .button:active,
+.share-dialog .button:active {
   transform: translateY(4px);
   box-shadow: 0 2px 0 color-mix(in srgb, var(--pet1) 65%, #2a1a10);
 }
-.panel .button.secondary {
+.panel .button.secondary,
+.share-dialog .button.secondary {
   background: #fffaf2;
   color: color-mix(in srgb, var(--pet1) 85%, #3d2a1e);
   text-shadow: none;
@@ -1284,7 +1289,8 @@ footer a {
     inset 0 0 0 2.5px color-mix(in srgb, var(--pet1) 40%, #fffaf2),
     0 6px 0 color-mix(in srgb, var(--pet1) 25%, #e3cdb4);
 }
-.panel .button.secondary:active {
+.panel .button.secondary:active,
+.share-dialog .button.secondary:active {
   box-shadow:
     inset 0 0 0 2.5px color-mix(in srgb, var(--pet1) 40%, #fffaf2),
     0 2px 0 color-mix(in srgb, var(--pet1) 25%, #e3cdb4);
@@ -1346,4 +1352,58 @@ footer a {
     animation: none;
   }
   .steam path { opacity: 0.4; }
+}
+
+/* ===== NEW (2026-12-12): The share card pop-up ===== */
+#share-button::before { content: "📸 "; }
+
+.share-dialog {
+  width: min(520px, 100% - 32px);
+  padding: 28px 28px 30px;
+  border: none;
+  border-radius: 28px;
+  background: #fffaf2;
+  text-align: center;
+  box-shadow: 0 30px 80px rgba(30, 15, 10, 0.35);
+}
+/* "::backdrop" is the dark layer behind an open dialog */
+.share-dialog::backdrop {
+  background: rgba(30, 20, 40, 0.55);
+  backdrop-filter: blur(4px);
+}
+/* The heading glows in the pet's two colours, in the app's rounded font */
+.share-heading {
+  margin: 0;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  background: linear-gradient(90deg, var(--pet1), var(--pet2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.share-help {
+  margin: 6px 0 18px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+/* The picture itself; a soft cream box shows while it's being drawn */
+.share-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 18px;
+  background: #f3e6d6;
+  box-shadow: 0 8px 24px rgba(60, 30, 20, 0.18);
+}
+.share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+.share-dialog .button {
+  padding: 11px 24px;
+  font-size: 1rem;
 }
