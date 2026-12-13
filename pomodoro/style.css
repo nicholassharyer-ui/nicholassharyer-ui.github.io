@@ -3,6 +3,325 @@
   comes from the main site's style.css, which this page loads first.
 */
 
+/* Anything with the "hidden" attribute stays hidden, even if another rule
+   (like .button's "display: inline-block") tries to show it.
+   "!important" makes this rule win over the others. */
+[hidden] {
+  display: none !important;
+}
+
+/* ===== The pet ===== */
+
+.pet-area {
+  margin: 16px 0 24px;
+}
+
+.pet {
+  display: block;
+  width: 200px;
+  height: 200px;
+  margin: 0 auto;
+  overflow: visible;                 /* let the pet jump above its box */
+}
+
+.shadow {
+  fill: rgba(61, 42, 30, 0.12);
+}
+
+/* --- Which parts show at each stage ---
+   ".pet[data-stage='egg']" means "the pet, when its data-stage is egg". */
+
+/* An egg shows only the egg; anything else hides the egg. */
+.pet[data-stage="egg"] .grow { display: none; }
+.pet:not([data-stage="egg"]) .egg { display: none; }
+
+/* Extra parts are hidden until the pet is old enough.
+   (Each species decides what its ears, top and back parts look like.) */
+.ears, .top, .back, .cap { display: none; }
+
+/* Ears and top parts (horns, crests) appear at Kid */
+.pet[data-stage="kid"] .ears,
+.pet[data-stage="teen"] .ears,
+.pet[data-stage="graduate"] .ears,
+.pet[data-stage="kid"] .top,
+.pet[data-stage="teen"] .top,
+.pet[data-stage="graduate"] .top { display: inline; }
+
+/* Back parts (tails, wings) appear at Teen */
+.pet[data-stage="teen"] .back,
+.pet[data-stage="graduate"] .back { display: inline; }
+
+.pet[data-stage="graduate"] .cap { display: inline; }
+
+/* The pet gets bigger as it grows. transform-origin is the point it grows
+   from: the middle of the ground, so its feet stay in place. */
+.grow {
+  transform-origin: 100px 190px;
+  transition: transform 0.8s;
+}
+.pet[data-stage="baby"] .grow { transform: scale(0.6); }
+.pet[data-stage="kid"] .grow { transform: scale(0.75); }
+.pet[data-stage="teen"] .grow { transform: scale(0.9); }
+.pet[data-stage="graduate"] .grow { transform: scale(1); }
+
+/* --- Mood: show the matching mouth --- */
+.mouth { display: none; }
+.pet[data-mood="happy"] .mouth-happy,
+.pet[data-mood="okay"] .mouth-okay,
+.pet[data-mood="sad"] .mouth-sad { display: inline; }
+
+/* Worried eyebrows only when sad */
+.brows { display: none; }
+.pet[data-mood="sad"] .brows { display: inline; }
+
+/* --- Studying: concentrating eyes and a book --- */
+.eyes-focus, .book { display: none; }
+.pet[data-state="focus"] .eyes-focus,
+.pet[data-state="focus"] .book { display: inline; }
+.pet[data-state="focus"] .eyes-open { display: none; }
+
+/* --- Animations ---
+   @keyframes describes a movement; "animation" plays it on an element. */
+/* Squash and stretch: the pet squishes down, then springs up a little */
+@keyframes squish {
+  0%, 100% { transform: scale(1, 1); }
+  30%      { transform: scale(1.04, 0.95); }
+  60%      { transform: scale(0.97, 1.04) translateY(-4px); }
+}
+
+/* Blink: the eyes squash flat for a moment every few seconds */
+@keyframes blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95%           { transform: scaleY(0.1); }
+}
+
+/* Tail swish: a gentle swing back and forth */
+@keyframes swish {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(8deg); }
+}
+
+@keyframes jump {
+  0%, 100% { transform: translateY(0); }
+  30%      { transform: translateY(-34px); }
+  55%      { transform: translateY(0); }
+  75%      { transform: translateY(-12px); }
+}
+
+@keyframes wobble {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  70%           { transform: rotate(-5deg); }
+  80%           { transform: rotate(5deg); }
+  90%           { transform: rotate(-3deg); }
+}
+
+/* transform-origin is the point a movement happens around */
+.bounce {
+  transform-origin: 100px 190px;     /* squish from the feet */
+  animation: squish 2.4s ease-in-out infinite;
+}
+.eyes-open {
+  transform-origin: 100px 112px;     /* blink around the middle of the eyes */
+  animation: blink 4s infinite;
+}
+.swish {
+  transform-origin: 140px 165px;     /* swing from where the tail joins the body */
+  animation: swish 1.6s ease-in-out infinite;
+}
+/* Slow, calm breathing while studying */
+.pet[data-state="focus"] .bounce {
+  animation-duration: 4.5s;
+}
+/* A sad pet doesn't bounce; it slumps a little */
+.pet[data-mood="sad"] .bounce {
+  animation: none;
+  transform: translateY(5px);
+}
+/* Happy jumping after a finished session */
+.pet[data-state="celebrate"] .bounce {
+  animation: jump 0.9s ease-out infinite;
+}
+
+.egg {
+  transform-origin: 100px 182px;
+  animation: wobble 3s ease-in-out infinite;
+}
+.pet[data-state="focus"] .egg {
+  animation-duration: 1.5s;          /* wobbles faster while it's being "warmed up" */
+}
+.pet[data-state="celebrate"] .egg {
+  animation: jump 0.9s ease-out infinite;
+}
+
+/* --- Name, status and XP bar --- */
+.pet-name {
+  margin: 8px 0 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+/* A small, plain text button next to the name */
+.small-button {
+  margin-left: 6px;
+  padding: 2px 8px;
+  border: 1px solid var(--muted);
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 400;
+  cursor: pointer;
+  vertical-align: middle;
+}
+.small-button:hover {
+  color: var(--accent-dark);
+  border-color: var(--accent-dark);
+}
+
+.pet-status {
+  margin: 4px 0 12px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.xp-bar {
+  max-width: 280px;
+  height: 12px;
+  margin: 0 auto;
+  border-radius: 999px;
+  background: var(--bg-bottom);
+  overflow: hidden;                  /* keeps the fill inside the rounded track */
+}
+
+.xp-fill {
+  width: 0%;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.8s;            /* the bar slides when you earn XP */
+}
+
+.xp-text {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* ===== The egg picker ===== */
+
+.picker h2 {
+  margin: 24px 0 12px;
+  font-size: 1.1rem;
+  text-align: left;
+}
+
+.picker-help {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* A grid: 3 equal columns, so 6 pets make 2 neat rows */
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+/* Each pet choice is a button with a small drawing and a name */
+.choice {
+  padding: 12px 8px 10px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background: var(--bg-top);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.choice:hover {
+  border-color: var(--accent);
+  transform: translateY(-3px);
+}
+
+/* The small drawings in the picker stay still until you hover over them */
+.choice .pet {
+  width: 90px;
+  height: 90px;
+}
+.choice .bounce {
+  animation: none;
+}
+.choice:hover .bounce {
+  animation: jump 0.9s ease-out infinite;
+}
+
+/* The "Collected" label in the picker */
+.choice .badge {
+  display: block;
+  margin-top: 2px;
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ===== The collection ===== */
+
+.new-egg {
+  margin-top: 16px;
+}
+
+.collection-button {
+  margin: 12px 0 0;
+}
+
+.collection {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--bg-bottom);
+}
+
+.collection h2 {
+  margin: 0 0 4px;
+  font-size: 1.2rem;
+}
+
+.collection .choices {
+  margin-top: 16px;
+}
+
+/* Collection items aren't buttons, so no pointer or lift on hover */
+.collection .choice {
+  cursor: default;
+}
+.collection .choice:hover {
+  border-color: transparent;
+  transform: none;
+}
+
+/* The names of the pets you raised, under the species name */
+.choice small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+/* Undiscovered species: "filter" turns the drawing into a faint dark shadow */
+.undiscovered .pet {
+  filter: brightness(0) opacity(0.15);
+}
+.undiscovered span {
+  color: var(--muted);
+}
+
+/* ===== The timer ===== */
+
 /* The big countdown numbers */
 .time {
   font-size: 5rem;

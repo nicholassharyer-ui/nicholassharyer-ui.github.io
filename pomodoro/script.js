@@ -1,10 +1,84 @@
 // The Pomodoro technique: focus for 25 minutes, then rest for 5. Repeat.
+// Every finished focus session feeds your study pet XP so it can grow.
 
-// 1. Settings. "const" means the value never changes (like "final" in Java).
+// ===== 1. Settings =====
+// "const" means the value never changes (like "final" in Java).
 const FOCUS_MINUTES = 25;
 const BREAK_MINUTES = 5;
 
-// 2. Find the parts of the page we need to change.
+// The pet's stages, and how much XP it needs to reach each one.
+// This is an array of objects: a bit like an array of small Java objects
+// that each have a "name" and an "xp" field.
+const STAGES = [
+  { name: "Egg", xp: 0 },
+  { name: "Baby", xp: 25 },
+  { name: "Kid", xp: 100 },
+  { name: "Teen", xp: 250 },
+  { name: "Graduate", xp: 500 },
+];
+
+// ===== 2. Saving and loading =====
+// localStorage is a small storage box inside the browser. Whatever we put
+// in it is still there after you close the tab. It only stores text, so
+// JSON.stringify turns our object into text and JSON.parse turns it back.
+const SAVE_KEY = "study-pet-save";
+
+// What the save looks like:
+//   pet           - the pet you're raising now: { species, name, xp }, or null
+//                   when you haven't picked an egg yet
+//   shelf         - a list (array) of your graduated pets: [{ species, name, graduatedOn }, ...]
+//   lastStudyDay  - the last day you finished a focus session, like "2026-12-12"
+//   totalSessions - how many focus sessions you've finished, ever
+function loadData() {
+  const defaults = { pet: null, shelf: [], lastStudyDay: null, totalSessions: 0 };
+  const savedText = localStorage.getItem(SAVE_KEY);
+  if (savedText === null) {
+    return defaults;           // first visit: nothing saved yet
+  }
+  const saved = JSON.parse(savedText);
+
+  // Older saves stored one pet's details directly (species, petName, xp).
+  // Move them into the new "pet" object so nobody loses their pet.
+  if (saved.species !== undefined) {
+    if (saved.species !== null) {
+      saved.pet = { species: saved.species, name: saved.petName, xp: saved.xp };
+    }
+    delete saved.species;      // "delete" removes a field from an object
+    delete saved.petName;
+    delete saved.xp;
+  }
+
+  // "..." copies every value from an object. Saved values go on top of
+  // the defaults, so any new setting we add later still has a value.
+  return { ...defaults, ...saved };
+}
+
+function saveData() {
+  localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+}
+
+let data = loadData();
+
+// ===== 3. Find the parts of the page we need to change =====
+const picker = document.getElementById("picker");
+const app = document.getElementById("app");
+const choicesReal = document.getElementById("choices-real");
+const choicesMythical = document.getElementById("choices-mythical");
+const changeEggButton = document.getElementById("change-egg-button");
+
+const pet = document.getElementById("pet");
+const petNameText = document.getElementById("pet-name");
+const petStatusText = document.getElementById("pet-status");
+const xpFill = document.getElementById("xp-fill");
+const xpText = document.getElementById("xp-text");
+const renameButton = document.getElementById("rename-button");
+const newEggButton = document.getElementById("new-egg-button");
+
+const collection = document.getElementById("collection");
+const collectionButton = document.getElementById("collection-button");
+const collectionGrid = document.getElementById("collection-grid");
+const collectionCount = document.getElementById("collection-count");
+
 const timeText = document.getElementById("time");
 const modeText = document.getElementById("mode");
 const message = document.getElementById("message");
@@ -12,75 +86,547 @@ const countText = document.getElementById("count");
 const startButton = document.getElementById("start-button");
 const resetButton = document.getElementById("reset-button");
 
-// 3. The timer's "state": the facts that change while it runs.
-//    "let" means the value CAN change.
+// ===== 4. Dates =====
+// Today's date as text, like "2026-12-12". Easy to save and compare.
+function todayString() {
+  const d = new Date();
+  const month = String(d.getMonth() + 1).padStart(2, "0");  // months start at 0!
+  const day = String(d.getDate()).padStart(2, "0");
+  return d.getFullYear() + "-" + month + "-" + day;
+}
+
+// How many days ago a saved date was. 0 = today, 1 = yesterday.
+function daysSince(dayString) {
+  const then = new Date(dayString + "T00:00");
+  const now = new Date(todayString() + "T00:00");
+  const MS_PER_DAY = 24 * 60 * 60 * 1000;
+  return Math.round((now - then) / MS_PER_DAY);
+}
+
+// ===== 5. The pet =====
+
+// Blends colour a towards colour b. amount 0 gives a, amount 1 gives b.
+// Colours are "#rrggbb": three pairs of hex digits for red, green and blue.
+function mixColor(a, b, amount) {
+  let result = "#";
+  for (const i of [1, 3, 5]) {
+    const from = parseInt(a.slice(i, i + 2), 16);      // hex text -> number
+    const to = parseInt(b.slice(i, i + 2), 16);
+    const blended = Math.round(from + (to - from) * amount);
+    result += blended.toString(16).padStart(2, "0");    // number -> hex text
+  }
+  return result;
+}
+
+const INK = "#3d2a1e";       // the dark brown used for eyes and mouths
+let drawingCount = 0;        // gives every drawing its own ids (see below)
+
+// Builds the SVG drawing for one species, as a string of SVG code.
+// The `...` quotes are "template literals": ${...} inside them is replaced
+// by the value of the code between the braces.
+// Shapes are drawn in order, so later ones appear in front of earlier ones.
+function buildPetSVG(species) {
+  // Gradients and clip shapes need an id, and ids must be unique on the page.
+  // The picker shows 12 drawings at once, so each drawing gets its own number.
+  drawingCount = drawingCount + 1;
+  const id = "pet" + drawingCount;
+
+  const body = SHAPES[species.shape];
+  const outline = mixColor(species.body, INK, 0.6);    // darker shade of the body
+  const feet = species.feet || species.body;           // "||" = use the body colour if no feet colour
+  const mouths = species.noMouth ? "" : `
+    <g stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path class="mouth mouth-happy" d="M90 134 Q95 140 100 135 Q105 140 110 134" />
+      <path class="mouth mouth-okay" d="M93 136 L107 136" />
+      <path class="mouth mouth-sad" d="M90 140 Q100 131 110 140" />
+    </g>`;
+
+  let drawing = `
+    <ellipse class="shadow" cx="100" cy="190" rx="54" ry="7" />
+
+    <g class="egg">
+      <ellipse cx="100" cy="124" rx="48" ry="62" fill="${species.egg.shell}" stroke="ink" />
+      <circle cx="82" cy="100" r="9" fill="${species.egg.spots}" />
+      <circle cx="117" cy="130" r="12" fill="${species.egg.spots}" />
+      <circle cx="90" cy="158" r="7" fill="${species.egg.spots}" />
+      <ellipse cx="80" cy="88" rx="12" ry="7" transform="rotate(-30 80 88)" fill="white" opacity="0.5" />
+    </g>
+
+    <g class="grow">
+      <g class="bounce" filter="url(#${id}-shadow)">
+        <g class="back">${species.back || ""}</g>
+        <g class="ears">${species.ears || ""}</g>
+
+        <!-- The body: colour, then markings and a shine kept inside it, then the outline -->
+        <path d="${body}" fill="${species.body}" />
+        <g clip-path="url(#${id}-clip)">
+          ${species.markings || ""}
+          <ellipse cx="72" cy="86" rx="22" ry="11" transform="rotate(-30 72 86)" fill="white"
+                   opacity="0.5" filter="url(#${id}-blur)" />
+        </g>
+        <path d="${body}" fill="none" stroke="ink" />
+
+        <ellipse cx="74" cy="184" rx="15" ry="9" fill="${feet}" stroke="ink" />
+        <ellipse cx="126" cy="184" rx="15" ry="9" fill="${feet}" stroke="ink" />
+
+        <!-- Big shiny eyes (they blink), and narrow eyes for studying -->
+        <g class="eyes-open">
+          <ellipse cx="76" cy="112" rx="9.5" ry="12.5" fill="#4a3326" />
+          <ellipse cx="124" cy="112" rx="9.5" ry="12.5" fill="#4a3326" />
+          <circle cx="79.5" cy="106.5" r="4" fill="white" />
+          <circle cx="127.5" cy="106.5" r="4" fill="white" />
+          <circle cx="72.5" cy="117.5" r="1.8" fill="white" />
+          <circle cx="120.5" cy="117.5" r="1.8" fill="white" />
+        </g>
+        <g class="eyes-focus" stroke="${INK}" stroke-width="4" stroke-linecap="round" fill="none">
+          <path d="M67 114 Q76 109 85 114" />
+          <path d="M115 114 Q124 109 133 114" />
+        </g>
+        <!-- Worried eyebrows, only shown when the pet is sad -->
+        <g class="brows" stroke="${INK}" stroke-width="3" stroke-linecap="round">
+          <line x1="66" y1="98" x2="84" y2="92" />
+          <line x1="116" y1="92" x2="134" y2="98" />
+        </g>
+
+        <ellipse cx="58" cy="131" rx="10" ry="6.5" fill="#ff7a66" opacity="0.5" filter="url(#${id}-blur)" />
+        <ellipse cx="142" cy="131" rx="10" ry="6.5" fill="#ff7a66" opacity="0.5" filter="url(#${id}-blur)" />
+        ${species.face || ""}
+        ${mouths}
+
+        <g class="book">
+          <rect x="66" y="146" width="68" height="36" rx="5" fill="#fffaf4" stroke="ink" />
+          <line x1="100" y1="146" x2="100" y2="182" stroke="ink-color" stroke-width="3" />
+        </g>
+
+        <g class="cap">
+          <polygon points="56,70 100,50 144,70 100,90" fill="#3d2a1e" stroke="ink" />
+          <rect x="84" y="76" width="32" height="14" fill="#3d2a1e" />
+          <line x1="140" y1="70" x2="146" y2="94" stroke="#f2c14e" stroke-width="3" stroke-linecap="round" />
+          <circle cx="146" cy="96" r="3.5" fill="#f2c14e" />
+        </g>
+
+        <g class="top">${species.top || ""}</g>
+      </g>
+    </g>`;
+
+  // Swap the special outline words for real outline settings.
+  // "/.../g" is a pattern that finds every match, not just the first.
+  drawing = drawing
+    .replace(/stroke="ink"/g, `stroke="${outline}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"`)
+    .replace(/stroke="ink-color"/g, `stroke="${outline}"`);
+
+  // Give every "#rrggbb" fill a gradient: lighter at the top left, darker at
+  // the bottom right. That is what makes the shapes look round.
+  const gradients = {};
+  drawing = drawing.replace(/fill="(#[0-9a-fA-F]{6})"/g, function (match, color) {
+    const gradientId = id + "-" + color.slice(1);
+    gradients[gradientId] = `
+      <radialGradient id="${gradientId}" cx="35%" cy="30%" r="80%">
+        <stop offset="0%" stop-color="${mixColor(color, "#ffffff", 0.45)}" />
+        <stop offset="55%" stop-color="${color}" />
+        <stop offset="100%" stop-color="${mixColor(color, "#000000", 0.18)}" />
+      </radialGradient>`;
+    return `fill="url(#${gradientId})"`;
+  });
+
+  // <defs> holds things that are used by the drawing but not drawn themselves.
+  return `
+    <defs>
+      ${Object.values(gradients).join("")}
+      <clipPath id="${id}-clip"><path d="${body}" /></clipPath>
+      <filter id="${id}-blur"><feGaussianBlur stdDeviation="3" /></filter>
+      <filter id="${id}-shadow" x="-30%" y="-30%" width="160%" height="160%">
+        <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#7a3c14" flood-opacity="0.2" />
+      </filter>
+    </defs>
+    ${drawing}`;
+}
+
+// ===== 6. The collection shelf =====
+
+// Has this species ever graduated? .some() checks whether ANY item in the
+// list matches, like a for-loop that stops at the first match.
+function isCollected(speciesId) {
+  return data.shelf.some(function (entry) { return entry.species === speciesId; });
+}
+
+// How many different species have graduated at least once.
+function countCollected() {
+  let count = 0;
+  for (const species of SPECIES) {
+    if (isCollected(species.id)) {
+      count = count + 1;
+    }
+  }
+  return count;
+}
+
+// Fills the collection grid: every species, in colour if you've raised one,
+// or as a dark mystery silhouette if you haven't yet.
+function buildCollection() {
+  collectionGrid.innerHTML = "";           // empty it first
+  for (const species of SPECIES) {
+    // .filter() makes a new list with only the matching items
+    const raised = data.shelf.filter(function (entry) { return entry.species === species.id; });
+    const item = document.createElement("div");
+
+    if (raised.length === 0) {
+      item.className = "choice undiscovered";
+      item.innerHTML = `
+        <svg class="pet" viewBox="0 0 200 200" data-stage="graduate" data-mood="happy" data-state="idle"
+             aria-hidden="true">${buildPetSVG(species)}</svg>
+        <span>???</span>`;
+    } else {
+      // .map() turns each shelf entry into just its name; .join() glues them with commas
+      const names = raised.map(function (entry) { return entry.name; }).join(", ");
+      const times = raised.length > 1 ? " ×" + raised.length : "";
+      item.className = "choice";
+      item.title = names;                  // shows the names when you hover
+      item.innerHTML = `
+        <svg class="pet" viewBox="0 0 200 200" data-stage="graduate" data-mood="happy" data-state="idle"
+             aria-hidden="true">${buildPetSVG(species)}</svg>
+        <span>${species.name}${times}</span>
+        <small>${names}</small>`;
+    }
+    collectionGrid.appendChild(item);
+  }
+
+  const collected = countCollected();
+  collectionCount.textContent = collected + " of " + SPECIES.length + " species collected";
+  collectionButton.textContent = "Collection " + collected + "/" + SPECIES.length;
+}
+
+// The Collection button shows or hides the collection.
+collectionButton.addEventListener("click", function () {
+  collection.hidden = !collection.hidden;
+  if (!collection.hidden) {
+    buildCollection();
+    collection.scrollIntoView({ behavior: "smooth" });
+  }
+});
+
+// Moves a Graduate to the shelf and opens the egg picker for a new one.
+function hatchNewEgg() {
+  data.shelf.push({                        // push() adds to the end of a list
+    species: data.pet.species,
+    name: data.pet.name,
+    graduatedOn: todayString(),
+  });
+  data.pet = null;
+  saveData();
+  buildCollection();
+  showPicker(true);
+
+  // A new egg always starts with a fresh focus session
+  isFocus = true;
+  secondsLeft = FOCUS_MINUTES * 60;
+  updateScreen();
+}
+
+newEggButton.addEventListener("click", hatchNewEgg);
+
+// ===== 7. The egg picker =====
+
+// Cute default names for new pets. You can always rename them.
+const NAMES = ["Mochi", "Biscuit", "Pip", "Nugget", "Maple", "Pebble", "Sprout",
+               "Waffles", "Clover", "Bean", "Toffee", "Juniper", "Dumpling", "Ziggy"];
+
+function randomName() {
+  // Math.random() gives a number from 0 up to (not including) 1
+  const index = Math.floor(Math.random() * NAMES.length);
+  return NAMES[index];
+}
+
+// Fills the picker with one button per species.
+function buildPicker() {
+  choicesReal.innerHTML = "";              // empty both grids first
+  choicesMythical.innerHTML = "";
+  for (const species of SPECIES) {         // like Java's "for (Species s : SPECIES)"
+    const button = document.createElement("button");
+    button.className = "choice";
+    // A small label on species you've already raised to Graduate
+    const badge = isCollected(species.id) ? `<small class="badge">Collected</small>` : "";
+    // Each button shows the pet as a Teen, so you can see what it grows into
+    button.innerHTML = `
+      <svg class="pet" viewBox="0 0 200 200" data-stage="teen" data-mood="happy" data-state="idle"
+           aria-hidden="true">${buildPetSVG(species)}</svg>
+      <span>${species.name}</span>
+      ${badge}`;
+    button.addEventListener("click", function () {
+      pickSpecies(species);
+    });
+
+    if (species.type === "real") {
+      choicesReal.appendChild(button);
+    } else {
+      choicesMythical.appendChild(button);
+    }
+  }
+}
+
+// Switches the page between the picker and the timer.
+function showPicker(show) {
+  if (show) {
+    stopTimer();                           // no studying while choosing an egg
+    buildPicker();                         // rebuild so the "Collected" labels are up to date
+    window.scrollTo(0, 0);
+  }
+  picker.hidden = !show;
+  app.hidden = show;
+}
+
+// Called when you click a pet in the picker.
+function pickSpecies(species) {
+  if (data.pet === null) {
+    // A brand-new pet: an object with its species, a name and no XP yet
+    data.pet = { species: species.id, name: randomName(), xp: 0 };
+  } else {
+    // "Change egg": keep the name, just swap the species
+    data.pet.species = species.id;
+  }
+  saveData();
+  pet.innerHTML = buildPetSVG(species);
+  showPicker(false);
+  message.textContent = "You picked a " + species.name + " egg! Finish a "
+    + FOCUS_MINUTES + " minute focus session to hatch it.";
+  updatePet();
+}
+
+// Which stage the pet is at: 0 = Egg, 1 = Baby, and so on.
+function getStageIndex(xp) {
+  let index = 0;
+  for (let i = 0; i < STAGES.length; i++) {
+    if (xp >= STAGES[i].xp) {
+      index = i;
+    }
+  }
+  return index;
+}
+
+// The pet's mood depends on when you last studied.
+function getMood() {
+  if (data.lastStudyDay === null) {
+    return "okay";
+  }
+  const days = daysSince(data.lastStudyDay);
+  if (days <= 0) return "happy";   // studied today
+  if (days === 1) return "okay";   // studied yesterday
+  return "sad";                    // two days or more
+}
+
+// When set, this mood is shown instead of the normal one (e.g. after quitting).
+let moodOverride = null;
+
+// Copies the pet's data onto the page.
+function updatePet() {
+  const stageIndex = getStageIndex(data.pet.xp);
+  const stage = STAGES[stageIndex];
+  const nextStage = STAGES[stageIndex + 1];   // undefined if fully grown
+  const mood = moodOverride || getMood();     // "||" picks the first one that isn't null
+
+  // Changing these attributes makes style.css redraw the pet.
+  pet.dataset.stage = stage.name.toLowerCase();
+  pet.dataset.mood = mood;
+
+  petNameText.textContent = data.pet.name;
+  // You can only swap eggs before it hatches
+  changeEggButton.hidden = stageIndex !== 0;
+  // Once it's a Graduate, you can move it to the shelf and start a new egg
+  newEggButton.hidden = nextStage !== undefined;
+
+  const speciesName = findSpecies(data.pet.species).name;   // e.g. "Dragon"
+  if (stageIndex === 0) {
+    petStatusText.textContent = speciesName + " egg · waiting to hatch";
+  } else if (mood === "happy") {
+    petStatusText.textContent = stage.name + " " + speciesName + " · happy you studied today";
+  } else if (mood === "okay") {
+    petStatusText.textContent = stage.name + " " + speciesName + " · ready to study";
+  } else {
+    petStatusText.textContent = stage.name + " " + speciesName + " · misses you";
+  }
+
+  // The XP bar shows progress from this stage to the next one.
+  if (nextStage === undefined) {
+    xpFill.style.width = "100%";
+    xpText.textContent = data.pet.xp + " XP · fully grown!";
+  } else {
+    const progress = (data.pet.xp - stage.xp) / (nextStage.xp - stage.xp);
+    xpFill.style.width = (progress * 100) + "%";
+    const xpNeeded = nextStage.xp - data.pet.xp;
+    if (stageIndex === 0) {
+      xpText.textContent = xpNeeded + " XP until it hatches";
+    } else {
+      xpText.textContent = xpNeeded + " XP until it becomes a " + nextStage.name;
+    }
+  }
+
+  countText.textContent = data.totalSessions;
+}
+
+// Makes the pet jump for a few seconds, then go back to the given state.
+function celebrate(stateAfter) {
+  pet.dataset.state = "celebrate";
+  // setTimeout runs a function once, after a delay in milliseconds
+  setTimeout(function () {
+    pet.dataset.state = stateAfter;
+  }, 4000);
+}
+
+// Called when a full focus session is finished.
+function rewardFocusSession() {
+  const oldStage = getStageIndex(data.pet.xp);
+
+  data.pet.xp = data.pet.xp + FOCUS_MINUTES;   // 1 XP per focused minute
+  data.totalSessions = data.totalSessions + 1;
+  data.lastStudyDay = todayString();
+  saveData();
+
+  const newStage = getStageIndex(data.pet.xp);
+  const lastStage = STAGES.length - 1;
+  if (newStage > oldStage && oldStage === 0) {
+    message.textContent = "Your egg hatched into a baby " + findSpecies(data.pet.species).name
+      + "! Say hi to " + data.pet.name + "!";
+  } else if (newStage > oldStage && newStage === lastStage) {
+    message.textContent = data.pet.name + " graduated! When you're ready, move them to your "
+      + "collection and hatch a new egg.";
+  } else if (newStage > oldStage) {
+    message.textContent = data.pet.name + " grew into a " + STAGES[newStage].name + "!";
+  } else {
+    message.textContent = "+" + FOCUS_MINUTES + " XP! " + data.pet.name + " is proud of you. Take a break.";
+  }
+  updatePet();
+  celebrate("idle");
+}
+
+// The Rename button. prompt() shows a small box where you can type.
+renameButton.addEventListener("click", function () {
+  const newName = prompt("What do you want to call your pet?", data.pet.name);
+  // prompt gives back null if you press Cancel. trim() removes extra spaces.
+  if (newName !== null && newName.trim() !== "") {
+    data.pet.name = newName.trim().slice(0, 20);   // at most 20 letters
+    saveData();
+    updatePet();
+  }
+});
+
+// The Change egg button goes back to the picker (only while it's an egg).
+changeEggButton.addEventListener("click", function () {
+  showPicker(true);
+});
+
+// ===== 8. The timer =====
 let isFocus = true;                        // true = focus time, false = break time
-let secondsLeft = FOCUS_MINUTES * 60;      // we count in seconds
+let secondsLeft = FOCUS_MINUTES * 60;
+let endTime = null;                        // the clock time when this period ends
 let timerId = null;                        // null = the timer is not running
-let sessionsDone = 0;
 
 // Turns a number of seconds into "MM:SS" text, e.g. 90 -> "01:30".
 function formatTime(totalSeconds) {
-  const minutes = Math.floor(totalSeconds / 60);   // whole minutes
-  const seconds = totalSeconds % 60;               // the remainder
-  // padStart adds a leading zero, so 5 becomes "05"
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
   return String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
 }
 
-// Copies the current state onto the page.
+// Copies the timer onto the page.
 function updateScreen() {
   const time = formatTime(secondsLeft);
   timeText.textContent = time;
   modeText.textContent = isFocus ? "Focus time" : "Break time";
-  // Also show the time in the browser tab, so you can see it from other tabs
   document.title = time + " | Pomodoro";
 }
 
-// Runs once every second while the timer is going.
+// Runs a few times a second while the timer is going.
+// Browsers slow down timers in background tabs, so instead of counting
+// "one less second" each time, we check the real clock: how long until endTime?
 function tick() {
-  secondsLeft = secondsLeft - 1;
+  const msLeft = endTime - Date.now();          // Date.now() = current time in ms
+  secondsLeft = Math.max(0, Math.ceil(msLeft / 1000));
 
-  if (secondsLeft <= 0) {
-    // Time's up: count the session, then switch between focus and break.
-    if (isFocus) {
-      sessionsDone = sessionsDone + 1;
-      countText.textContent = sessionsDone;
-      message.textContent = "Nice work! Take a 5 minute break.";
-    } else {
-      message.textContent = "Break's over. Back to focus!";
-    }
-    isFocus = !isFocus;   // "!" flips true to false and false to true
-    secondsLeft = (isFocus ? FOCUS_MINUTES : BREAK_MINUTES) * 60;
+  if (secondsLeft === 0) {
+    finishPeriod();
   }
-
   updateScreen();
+}
+
+// The focus or break period is over: reward, then switch to the other one.
+function finishPeriod() {
+  if (isFocus) {
+    rewardFocusSession();
+  } else {
+    message.textContent = "Break's over. Back to focus!";
+    pet.dataset.state = "focus";
+  }
+  isFocus = !isFocus;   // "!" flips true to false and false to true
+  secondsLeft = (isFocus ? FOCUS_MINUTES : BREAK_MINUTES) * 60;
+  endTime = Date.now() + secondsLeft * 1000;
 }
 
 // The Start/Pause button.
 startButton.addEventListener("click", function () {
   if (timerId === null) {
-    // Not running, so start. setInterval runs tick() every 1000 milliseconds
-    // and gives back an id we need later to stop it.
-    timerId = setInterval(tick, 1000);
+    // Start: work out when this period should end, then check 4 times a second.
+    endTime = Date.now() + secondsLeft * 1000;
+    timerId = setInterval(tick, 250);
     startButton.textContent = "Pause";
+    pet.dataset.state = isFocus ? "focus" : "idle";
+    if (isFocus) {
+      message.textContent = data.pet.name + " is studying with you.";
+    }
   } else {
-    // Running, so pause. clearInterval stops the repeating tick().
-    clearInterval(timerId);
-    timerId = null;
-    startButton.textContent = "Start";
+    stopTimer();
+    message.textContent = "Paused.";
   }
 });
 
-// The Reset button puts everything back to the beginning.
-resetButton.addEventListener("click", function () {
+// Stops the timer. secondsLeft keeps the time that was left, so Start carries on.
+function stopTimer() {
   clearInterval(timerId);
   timerId = null;
+  startButton.textContent = "Start";
+  pet.dataset.state = "idle";
+}
+
+// The Reset button puts the timer back to the beginning.
+resetButton.addEventListener("click", function () {
+  // Did you quit in the middle of a focus session?
+  const quitEarly = isFocus && secondsLeft < FOCUS_MINUTES * 60;
+
+  stopTimer();
   isFocus = true;
   secondsLeft = FOCUS_MINUTES * 60;
-  startButton.textContent = "Start";
-  message.textContent = "Work for 25 minutes, then take a 5 minute break.";
+
+  if (quitEarly) {
+    // Show a sad face for a few seconds. No XP for unfinished sessions!
+    message.textContent = data.pet.name + " is a little disappointed. Only finished sessions earn XP.";
+    moodOverride = "sad";
+    setTimeout(function () {
+      moodOverride = null;
+      updatePet();
+    }, 4000);
+  } else {
+    message.textContent = "Ready when you are.";
+  }
+
+  updatePet();
   updateScreen();
 });
 
-// Show the starting time as soon as the page loads.
+// ===== 9. Start-up =====
+// Runs once when the page loads.
 updateScreen();
+buildCollection();
+
+if (data.pet === null || findSpecies(data.pet.species) === undefined) {
+  // No egg picked yet (or it was a species we removed): show the picker
+  data.pet = null;
+  showPicker(true);
+} else {
+  pet.innerHTML = buildPetSVG(findSpecies(data.pet.species));
+  showPicker(false);
+  updatePet();
+  if (data.totalSessions > 0) {
+    message.textContent = data.pet.name + " is waiting for you. Press Start to study together.";
+  } else {
+    message.textContent = "Finish a " + FOCUS_MINUTES + " minute focus session to hatch your egg.";
+  }
+}

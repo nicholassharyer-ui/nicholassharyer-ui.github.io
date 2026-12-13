@@ -16,26 +16,88 @@
 <body>
   <main class="card">
     <h1>Pomodoro Timer</h1>
-    <!-- JavaScript changes this text between "Focus time" and "Break time" -->
-    <p class="tagline" id="mode">Focus time</p>
 
-    <!-- The big countdown. JavaScript updates it every second. -->
-    <p class="time" id="time">25:00</p>
+    <!-- ===== The egg picker =====
+         Shown until you choose which egg to hatch. "hidden" hides an element;
+         JavaScript adds or removes it to switch between the picker and the timer. -->
+    <section class="picker" id="picker" hidden>
+      <p class="tagline">Choose an egg to hatch</p>
+      <p class="picker-help">Finish focus sessions to hatch it and help it grow.</p>
 
-    <div class="links">
-      <!-- The same button switches between "Start" and "Pause" -->
-      <button class="button" id="start-button">Start</button>
-      <button class="button secondary" id="reset-button">Reset</button>
-    </div>
+      <h2>Real animals</h2>
+      <!-- JavaScript fills these grids with one button per species (from species.js) -->
+      <div class="choices" id="choices-real"></div>
 
-    <p class="message" id="message">Work for 25 minutes, then take a 5 minute break.</p>
-    <p class="count">Focus sessions done: <span id="count">0</span></p>
+      <h2>Mythical creatures</h2>
+      <div class="choices" id="choices-mythical"></div>
+    </section>
+
+    <!-- ===== The pet and the timer ===== -->
+    <section id="app" hidden>
+      <div class="pet-area">
+        <!--
+          The pet is drawn with SVG, a way to draw shapes with code.
+          JavaScript fills it in for the species you picked (buildPetSVG in script.js).
+          The three data-... attributes describe the pet right now, and style.css
+          shows or hides parts to match:
+            data-stage = egg, baby, kid, teen or graduate
+            data-mood  = happy, okay or sad
+            data-state = idle, focus (studying) or celebrate
+        -->
+        <svg id="pet" class="pet" viewBox="0 0 200 200" role="img" aria-label="Your study pet"
+             data-stage="egg" data-mood="okay" data-state="idle"></svg>
+
+        <p class="pet-name">
+          <span id="pet-name">Mochi</span>
+          <button class="small-button" id="rename-button">Rename</button>
+          <!-- Only shown while it's still an egg -->
+          <button class="small-button" id="change-egg-button">Change egg</button>
+        </p>
+        <p class="pet-status" id="pet-status">Egg</p>
+
+        <!-- The XP bar: an empty track with a coloured fill inside.
+             JavaScript sets the fill's width, e.g. 40% full. -->
+        <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
+        <p class="xp-text" id="xp-text">25 XP until it hatches</p>
+
+        <!-- Only shown once the pet is a Graduate -->
+        <button class="button new-egg" id="new-egg-button" hidden>Move to collection &amp; hatch a new egg</button>
+      </div>
+
+      <!-- JavaScript changes this text between "Focus time" and "Break time" -->
+      <p class="tagline" id="mode">Focus time</p>
+
+      <!-- The big countdown. JavaScript updates it while the timer runs. -->
+      <p class="time" id="time">25:00</p>
+
+      <div class="links">
+        <!-- The same button switches between "Start" and "Pause" -->
+        <button class="button" id="start-button">Start</button>
+        <button class="button secondary" id="reset-button">Reset</button>
+      </div>
+
+      <!-- aria-live makes screen readers announce it when this text changes -->
+      <p class="message" id="message" aria-live="polite"></p>
+      <p class="count">Focus sessions done: <span id="count">0</span></p>
+      <button class="small-button collection-button" id="collection-button">Collection</button>
+
+      <!-- ===== The collection =====
+           Every species: in colour once you've raised one to Graduate,
+           a mystery silhouette until then. Hidden until you click "Collection". -->
+      <section class="collection" id="collection" hidden>
+        <h2>My collection</h2>
+        <p class="picker-help" id="collection-count"></p>
+        <div class="choices" id="collection-grid"></div>
+      </section>
+    </section>
   </main>
 
   <footer>
     <a href="../">&larr; Back to my portfolio</a>
   </footer>
 
+  <!-- species.js must load first: script.js uses the SPECIES list it creates -->
+  <script src="species.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
