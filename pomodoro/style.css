@@ -899,3 +899,451 @@ footer a {
     animation: none;
   }
 }
+
+/* =====================================================================
+   NEW (2026-12-12): The cozy study room redesign
+   ===================================================================== */
+
+/* --- Colours that follow the real time of day ---
+   room.js sets data-time on <body> to dawn, day, sunset or night.
+   --pet1 and --pet2 are your pet's trait colours (set in drawCurrentPet);
+   these are the defaults before you have a pet. */
+body {
+  --pet1: #c8643b;
+  --pet2: #e0a040;
+  --page-top: #fff1dc;
+  --page-bottom: #ffd2a8;
+  --page-glow: #fff7e8;
+  --page-text: #4a3426;
+  background:
+    radial-gradient(ellipse at 30% 0%, var(--page-glow), transparent 60%),
+    linear-gradient(170deg, var(--page-top), var(--page-bottom));
+  background-attachment: fixed;
+  transition: background 1s;
+}
+body[data-time="dawn"] {
+  --page-top: #fde4d6;
+  --page-bottom: #f1b9be;
+  --page-glow: #fff0e0;
+}
+body[data-time="sunset"] {
+  --page-top: #ffd3a8;
+  --page-bottom: #d98a92;
+  --page-glow: #ffe8c8;
+  --page-text: #4a2632;
+}
+body[data-time="night"] {
+  --page-top: #2a2045;
+  --page-bottom: #1a1630;
+  --page-glow: #4a3358;
+  --page-text: #fbe9d7;
+}
+
+/* The page title: rounded Fredoka in a warm cocoa (cream at night) */
+.cozy h1 {
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 2.6rem;
+  color: var(--page-text);
+  letter-spacing: 0.01em;
+  margin-bottom: 20px;
+}
+footer a {
+  color: var(--page-text);
+  opacity: 0.8;
+}
+
+/* The old white card becomes a wide, see-through holder:
+   the room and the panels are the cards now. */
+.card.cozy {
+  max-width: 1120px;
+  padding: 8px 0 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* The egg picker gets its own cream panel */
+.cozy .picker {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 36px 36px 40px;
+  border-radius: 28px;
+  background: #fffaf2;
+  box-shadow: 0 18px 50px rgba(60, 30, 20, 0.18);
+}
+@media (min-width: 720px) {
+  .cozy .picker .choices {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* --- The layout: the room on the left, the panel on the right --- */
+.study {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 24px;
+  align-items: start;
+  text-align: center;
+}
+/* The Collection and Wardrobe open below, across both columns */
+.study > .collection {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 28px 28px 32px;
+  border-radius: 28px;
+  background: #fffaf2;
+  box-shadow: 0 18px 50px rgba(60, 30, 20, 0.16);
+}
+.study > .collection .choices {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+/* On narrower screens everything stacks in one column */
+@media (max-width: 880px) {
+  .study {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- The room --- */
+.stage {
+  position: relative;
+  aspect-ratio: 3 / 2;               /* the room drawing is 600 × 400 */
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 6px #fffaf2,               /* a cream border, like a picture frame */
+    0 24px 60px rgba(60, 30, 20, 0.28);
+}
+.room {
+  position: absolute;
+  inset: 0;                          /* fill the whole stage */
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* The pet sits on the desk, in front of the window.
+   Percentages keep it in the same spot however big the room is drawn. */
+.stage .pet-area {
+  position: absolute;
+  left: 33%;
+  top: 27.5%;
+  width: 34%;
+  margin: 0;
+}
+.stage .pet {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.stage .heart {
+  top: 40%;
+}
+
+/* How dark the room is at each time of day, and a little darker while you focus */
+.room-dim {
+  opacity: var(--dim, 0);
+  transition: opacity 1.2s;
+}
+.stage[data-time="dawn"]   { --dim: 0.06; }
+.stage[data-time="sunset"] { --dim: 0.16; }
+.stage[data-time="night"]  { --dim: 0.36; }
+/* ":has()" = "the stage, when it contains a pet that's focusing" */
+.stage:has(#pet[data-state="focus"]) .room-dim {
+  opacity: calc(var(--dim, 0) + 0.16);
+}
+
+/* The desk lamp switches on in the evening, at night, and while you focus */
+.lamp-light,
+.candle-light {
+  opacity: 0;
+  transition: opacity 1s;
+}
+.stage[data-time="sunset"] .lamp-light,
+.stage[data-time="night"] .lamp-light,
+.stage:has(#pet[data-state="focus"]) .lamp-light,
+.stage[data-time="night"] .candle-light,
+.stage[data-time="sunset"] .candle-light {
+  opacity: 1;
+}
+
+/* Fairy lights twinkle one after another; brighter after dark */
+.bulb-glow {
+  opacity: 0.25;
+  animation: bulb-twinkle 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.37s);
+}
+.stage[data-time="night"] .bulb-glow,
+.stage[data-time="sunset"] .bulb-glow {
+  opacity: 0.55;
+}
+@keyframes bulb-twinkle {
+  50% { opacity: 0.08; }
+}
+
+/* Stars twinkle, clouds drift, steam rises from the mug, the candle flickers */
+.star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: star-twinkle 2.2s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.5s);
+}
+@keyframes star-twinkle {
+  50% { opacity: 0.3; transform: scale(0.6); }
+}
+.cloud {
+  animation: cloud-drift 38s linear infinite;
+}
+.cloud-b {
+  animation-duration: 52s;
+  animation-delay: -20s;
+}
+@keyframes cloud-drift {
+  from { transform: translateX(-90px); }
+  to   { transform: translateX(130px); }
+}
+.steam path {
+  opacity: 0;
+  animation: steam-rise 3s ease-out infinite;
+  animation-delay: calc(var(--i) * 0.9s);
+}
+@keyframes steam-rise {
+  0%   { opacity: 0;   transform: translateY(6px); }
+  30%  { opacity: 0.7; }
+  100% { opacity: 0;   transform: translateY(-14px); }
+}
+.candle-flame {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: flame-flicker 0.9s ease-in-out infinite alternate;
+}
+@keyframes flame-flicker {
+  to { transform: scale(0.85, 1.12) rotate(4deg); }
+}
+
+/* The session count on the yellow sticky note, in handwriting */
+.note-text {
+  font-family: "Patrick Hand", cursive;
+  font-size: 15px;
+  fill: #7a5a20;
+}
+
+/* Confetti pieces fall from the top of the room when a session ends */
+.confetti {
+  position: absolute;
+  top: -12px;
+  z-index: 6;
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  pointer-events: none;
+  animation: confetti-fall 1.8s cubic-bezier(0.2, 0.6, 0.4, 1) forwards;
+}
+@keyframes confetti-fall {
+  to {
+    transform: translate(var(--drift), 420px) rotate(var(--spin));
+    opacity: 0;
+  }
+}
+
+/* --- The panel beside the room --- */
+.panel {
+  padding: 24px 26px 22px;
+  border-radius: 28px;
+  background: #fffaf2;
+  box-shadow: 0 18px 50px rgba(60, 30, 20, 0.18);
+}
+
+/* The streak, as a little chip in the pet's colour */
+.panel .streak {
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-weight: 500;
+  background: color-mix(in srgb, var(--pet2) 14%, #fff6ea);
+  color: color-mix(in srgb, var(--pet1) 80%, #3d2a1e);
+}
+
+.panel .pet-name #pet-name {
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.7rem;
+  color: #4a3426;
+}
+.panel .pet-name .small-button {
+  font-family: "Fredoka", system-ui, sans-serif;
+  border-color: #d9c2a8;
+  color: #8a6a52;
+}
+
+/* The XP bar fills in the pet's colours, with a soft moving shine */
+.panel .xp-bar {
+  height: 14px;
+  background: #f1e2cf;
+  box-shadow: inset 0 2px 3px rgba(90, 50, 20, 0.12);
+}
+.panel .xp-fill {
+  background:
+    linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.55) 45%, transparent 60%) 0 0 / 200% 100%,
+    linear-gradient(90deg, var(--pet1), var(--pet2));
+  animation: xp-shine 3s linear infinite;
+}
+@keyframes xp-shine {
+  from { background-position: 150% 0, 0 0; }
+  to   { background-position: -50% 0, 0 0; }
+}
+
+/* --- The timer ring --- */
+.timer-ring {
+  position: relative;
+  width: min(260px, 80%);
+  aspect-ratio: 1;
+  margin: 18px auto 14px;
+}
+.timer-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);         /* start filling from the top, like a clock */
+}
+.ring-track {
+  fill: none;
+  stroke: color-mix(in srgb, var(--pet2) 16%, #f3e6d6);
+  stroke-width: 14;
+}
+.ring-fill {
+  fill: none;
+  stroke: url(#ring-grad);
+  stroke-width: 14;
+  stroke-linecap: round;
+  stroke-dasharray: 603.19;          /* the ring's length: 2 × π × 96 */
+  stroke-dashoffset: 603.19;         /* fully "slid away" = empty */
+  transition: stroke-dashoffset 0.3s linear, opacity 0.3s;
+  filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--pet1) 40%, transparent));
+}
+/* Focus fills in the pet's colours; breaks are a calm sage and mint */
+.ring-stop-1 { stop-color: var(--pet1); }
+.ring-stop-2 { stop-color: var(--pet2); }
+.timer-ring[data-mode="break"] .ring-stop-1 { stop-color: #4f9a7a; }
+.timer-ring[data-mode="break"] .ring-stop-2 { stop-color: #9fd8c4; }
+
+.ring-inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.ring-inner .tagline {
+  margin: 0;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-weight: 600;
+  color: var(--pet1);
+}
+.timer-ring[data-mode="break"] .ring-inner .tagline {
+  color: #4f9a7a;
+}
+.ring-inner .time {
+  margin: 0;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 4rem;
+  line-height: 1.1;
+  color: #4a3426;
+}
+
+/* --- Chunky, squishy buttons ---
+   The solid shadow underneath makes them look 3D; pressing one squashes it down. */
+.panel .button {
+  padding: 13px 34px;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  /* just the pet's main colour: a lighter top fading to the full colour */
+  background: linear-gradient(160deg, color-mix(in srgb, var(--pet1) 72%, white), var(--pet1));
+  color: white;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  box-shadow:
+    0 6px 0 color-mix(in srgb, var(--pet1) 65%, #2a1a10),
+    0 12px 20px color-mix(in srgb, var(--pet1) 30%, transparent);
+  transition: transform 0.12s, box-shadow 0.12s, filter 0.2s;
+}
+.panel .button:hover {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--pet1) 72%, white), var(--pet1));
+  filter: brightness(1.07);
+  transform: translateY(-2px);
+}
+.panel .button:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--pet1) 65%, #2a1a10);
+}
+.panel .button.secondary {
+  background: #fffaf2;
+  color: color-mix(in srgb, var(--pet1) 85%, #3d2a1e);
+  text-shadow: none;
+  box-shadow:
+    inset 0 0 0 2.5px color-mix(in srgb, var(--pet1) 40%, #fffaf2),
+    0 6px 0 color-mix(in srgb, var(--pet1) 25%, #e3cdb4);
+}
+.panel .button.secondary:active {
+  box-shadow:
+    inset 0 0 0 2.5px color-mix(in srgb, var(--pet1) 40%, #fffaf2),
+    0 2px 0 color-mix(in srgb, var(--pet1) 25%, #e3cdb4);
+}
+
+.panel .message {
+  color: color-mix(in srgb, var(--pet1) 70%, #3d2a1e);
+}
+
+/* The Collection / Wardrobe / Sound buttons become chunky tabs */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 16px 0 0;
+}
+.tabs .collection-button {
+  margin: 0;
+  padding: 7px 14px;
+  border: 2px solid #ecd5bb;
+  border-radius: 14px;
+  background: #fff3e3;
+  color: #6b4a34;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 0.9rem;
+  font-weight: 500;
+  box-shadow: 0 3px 0 #e2c7a8;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.tabs .collection-button:hover {
+  color: #6b4a34;
+  border-color: color-mix(in srgb, var(--pet1) 40%, #ecd5bb);
+  transform: translateY(-1px);
+}
+.tabs .collection-button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #e2c7a8;
+}
+#collection-button::before { content: "📚 "; }
+#wardrobe-button::before   { content: "🎀 "; }
+/* The tab whose drawer is open */
+.tabs .collection-button.open {
+  border-color: var(--pet1);
+  background: color-mix(in srgb, var(--pet2) 16%, #fff6ea);
+  color: color-mix(in srgb, var(--pet1) 85%, #3d2a1e);
+}
+
+/* Phones: a smaller title and timer */
+@media (max-width: 520px) {
+  .cozy h1 { font-size: 2rem; }
+  .ring-inner .time { font-size: 3.2rem; }
+  .panel { padding: 20px 16px; }
+  .cozy .picker { padding: 24px 16px 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bulb-glow, .star, .cloud, .steam path, .candle-flame, .panel .xp-fill {
+    animation: none;
+  }
+  .steam path { opacity: 0.4; }
+}

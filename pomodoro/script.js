@@ -101,6 +101,9 @@ const wardrobeGrid = document.getElementById("wardrobe-grid");
 const wardrobeCount = document.getElementById("wardrobe-count");
 
 const timeText = document.getElementById("time");
+// NEW (2026-12-12): the timer ring and its coloured fill
+const timerRing = document.getElementById("timer-ring");
+const ringFill = document.getElementById("ring-fill");
 const modeText = document.getElementById("mode");
 const message = document.getElementById("message");
 const countText = document.getElementById("count");
@@ -496,6 +499,9 @@ function buildCollection() {
 // The Collection button shows or hides the collection.
 collectionButton.addEventListener("click", function () {
   collection.hidden = !collection.hidden;
+  // NEW (2026-12-12): only one drawer open at a time, and the open one's button lights up
+  wardrobe.hidden = true;
+  showOpenDrawer();
   if (!collection.hidden) {
     buildCollection();
     collection.scrollIntoView({ behavior: "smooth" });
@@ -562,11 +568,19 @@ function buildWardrobe() {
 // The Wardrobe button shows or hides the Wardrobe
 wardrobeButton.addEventListener("click", function () {
   wardrobe.hidden = !wardrobe.hidden;
+  collection.hidden = true;   // NEW (2026-12-12): only one drawer open at a time
+  showOpenDrawer();           // NEW (2026-12-12)
   if (!wardrobe.hidden) {
     buildWardrobe();
     wardrobe.scrollIntoView({ behavior: "smooth" });
   }
 });
+
+// NEW (2026-12-12): lights up the Collection or Wardrobe button while its drawer is open
+function showOpenDrawer() {
+  collectionButton.classList.toggle("open", !collection.hidden);
+  wardrobeButton.classList.toggle("open", !wardrobe.hidden);
+}
 
 // Moves a Graduate to the shelf and opens the egg picker for a new one.
 function hatchNewEgg() {
@@ -583,6 +597,7 @@ function hatchNewEgg() {
   buildCollection();
   showWardrobeButton();   // NEW (2026-12-12): graduating can unlock an accessory (Star Shades)
   wardrobe.hidden = true; // NEW (2026-12-12): close the old pet's Wardrobe
+  showOpenDrawer();       // NEW (2026-12-12)
   showPicker(true);
 
   // A new egg always starts with a fresh focus session
@@ -769,6 +784,7 @@ function updatePet() {
   // Changing these attributes makes style.css redraw the pet.
   pet.dataset.stage = stage.name.toLowerCase();
   pet.dataset.mood = mood;
+  updateRoom();   // NEW (2026-12-12): e.g. the session count on the cork board
 
   petNameText.textContent = data.pet.name;
   // You can only swap eggs before it hatches
@@ -824,11 +840,17 @@ function updatePet() {
 function drawCurrentPet() {
   pet.innerHTML = buildPetSVG(findSpecies(data.pet.species), data.pet.shiny, false,
     data.pet.form || null, data.pet.outfit || null);
+  // NEW (2026-12-12): the page takes on your pet's two trait colours
+  // (the Start button, timer ring and XP bar use --pet1 and --pet2)
+  const colors = TRAITS[data.pet.species].colors;
+  document.body.style.setProperty("--pet1", colors[0]);
+  document.body.style.setProperty("--pet2", colors[1]);
 }
 
 // Makes the pet jump for a few seconds, then go back to the given state.
 function celebrate(stateAfter) {
   pet.dataset.state = "celebrate";
+  burstConfetti();   // NEW (2026-12-12): confetti over the room (room.js)
   // setTimeout runs a function once, after a delay in milliseconds
   setTimeout(function () {
     pet.dataset.state = stateAfter;
@@ -1011,6 +1033,14 @@ function updateScreen() {
   const time = formatTime(secondsLeft);
   timeText.textContent = time;
   modeText.textContent = isFocus ? "Focus time" : "Break time";
+
+  // NEW (2026-12-12): fill the timer ring. "progress" goes from 0 (just started) to 1 (done).
+  const total = (isFocus ? FOCUS_MINUTES : BREAK_MINUTES) * 60;
+  const progress = 1 - secondsLeft / total;
+  const circumference = 2 * Math.PI * 96;   // the ring's radius is 96
+  ringFill.style.strokeDashoffset = circumference * (1 - progress);
+  ringFill.style.opacity = progress > 0 ? 1 : 0;   // hide the round dot at 0%
+  timerRing.dataset.mode = isFocus ? "focus" : "break";
   document.title = time + " | Pomodoro";
 }
 
