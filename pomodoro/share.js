@@ -98,8 +98,22 @@ function drawStat(ctx, x, y, width, emoji, value, label, color) {
   ctx.font = "600 40px Fredoka, sans-serif";
   ctx.fillText(emoji + " " + value, x + width / 2, y + 52);
   ctx.fillStyle = "#8a6a52";
-  ctx.font = "500 22px Fredoka, sans-serif";
+  // CHANGED (2026-12-12): long labels (like "sessions · 12h 30m") shrink a little to fit
+  let labelSize = 22;
+  ctx.font = `500 ${labelSize}px Fredoka, sans-serif`;
+  while (ctx.measureText(label).width > width - 16 && labelSize > 14) {
+    labelSize = labelSize - 1;
+    ctx.font = `500 ${labelSize}px Fredoka, sans-serif`;
+  }
   ctx.fillText(label, x + width / 2, y + 86);
+}
+
+// NEW (2026-12-12): short focus time for the card, e.g. 325 -> "5h 25m", 50 -> "50m"
+function shortMinutes(minutes) {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) return rest + "m";
+  return hours + "h" + (rest > 0 ? " " + rest + "m" : "");
 }
 
 // Makes the whole share card and returns it as a canvas.
@@ -164,7 +178,9 @@ async function makeShareCard() {
   const gap = 20;
   const width = (CARD_SIZE - 112 - gap * 3) / 4;
   drawStat(ctx, 56, statY, width, "🔥", currentStreak(), "day streak", "#d9661a");
-  drawStat(ctx, 56 + (width + gap), statY, width, "✅", data.totalSessions, "sessions", "#3f8f5a");
+  // CHANGED (2026-12-12): also shows your real total focus time (breaks not included)
+  drawStat(ctx, 56 + (width + gap), statY, width, "✅", data.totalSessions,
+    "sessions · " + shortMinutes(data.focusMinutes), "#3f8f5a");
   drawStat(ctx, 56 + (width + gap) * 2, statY, width, "📚", countCollected() + "/" + SPECIES.length, "collected", "#5b6fd9");
   drawStat(ctx, 56 + (width + gap) * 3, statY, width, "🎀", earnedAccessories().length + "/" + ACCESSORIES.length, "accessories", "#c2458a");
 

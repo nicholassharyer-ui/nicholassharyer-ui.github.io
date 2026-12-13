@@ -9,7 +9,7 @@
   <title>Pomodoro Timer | Nicholas Sharyer</title>
   <!-- "../" means "go up one folder". We reuse the main site's stylesheet
        so the colours and buttons match, then add a few timer-only styles. -->
-  <!-- NEW (2026-12-12): "?v=10" is a version number. Browsers keep saved copies of
+  <!-- NEW (2026-12-12): "?v=12" is a version number. Browsers keep saved copies of
        files; changing the number makes them download the new version right away.
        Raise it (v=2, v=3...) whenever you update the CSS or JavaScript files. -->
   <!-- NEW (2026-12-12): the rounded "Fredoka" font from Google Fonts, used for seasonal eggs.
@@ -18,8 +18,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Patrick+Hand&display=swap">
-  <link rel="stylesheet" href="../style.css?v=10">
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="../style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=12">
 </head>
 
 <body>
@@ -126,6 +126,11 @@
         </div>
 
         <!-- NEW (2026-12-12): what you're working on. It's saved with each finished session. -->
+        <!-- NEW (2026-12-12): opens the timer settings (timer-settings.js writes the times on it) -->
+        <button type="button" class="timer-settings-button" id="timer-settings-button" aria-haspopup="dialog">
+          ⏱️ <span id="timer-settings-label">25 / 5 min</span>
+        </button>
+
         <!-- CHANGED (2026-12-12): now a <div> with a "✓ Done" button beside the box.
              Ticking off a task counts for the Milestone Journal (history.js). -->
         <div class="task-box">
@@ -218,6 +223,42 @@
     </div>
   </dialog>
 
+  <!-- NEW (2026-12-12): the timer settings pop-up. Pick a preset or set your own
+       focus and break lengths. timer-settings.js fills in the presets and the summary. -->
+  <dialog class="timer-dialog" id="timer-dialog" aria-labelledby="timer-heading">
+    <h2 class="timer-heading" id="timer-heading">Timer settings</h2>
+    <p class="timer-help">How long would you like to focus and rest?</p>
+
+    <div class="timer-presets" id="timer-presets" role="radiogroup" aria-label="Presets"></div>
+
+    <div class="timer-custom">
+      <p class="timer-custom-title">Or set your own
+        <span class="timer-custom-tag" id="timer-custom-tag" hidden>✏️ Custom</span></p>
+      <!-- Each length has a slider AND a number box: they always show the same value -->
+      <div class="timer-field">
+        <label class="timer-field-name" for="focus-number">📚 Focus</label>
+        <input type="range" class="timer-slider" id="focus-slider" min="5" max="120" step="1" aria-label="Focus minutes">
+        <span class="timer-number"><input type="number" id="focus-number" min="5" max="120" step="1" inputmode="numeric"> min</span>
+      </div>
+      <div class="timer-field">
+        <label class="timer-field-name" for="break-number">☕ Break</label>
+        <input type="range" class="timer-slider" id="break-slider" min="1" max="60" step="1" aria-label="Break minutes">
+        <span class="timer-number"><input type="number" id="break-number" min="1" max="60" step="1" inputmode="numeric"> min</span>
+      </div>
+      <p class="timer-error" id="timer-error" role="alert" hidden></p>
+    </div>
+
+    <!-- A live summary of what you've picked -->
+    <ul class="timer-summary" id="timer-summary" aria-live="polite"></ul>
+    <p class="timer-note" id="timer-note" hidden></p>
+
+    <div class="timer-actions">
+      <button type="button" class="button" id="timer-apply">Apply</button>
+      <button type="button" class="button secondary" id="timer-cancel">Cancel</button>
+    </div>
+    <button type="button" class="timer-restore" id="timer-restore">↺ Restore defaults (25 / 5)</button>
+  </dialog>
+
   <!-- NEW (2026-12-12): the corner where "Milestone unlocked!" notices pop up.
        aria-live makes screen readers read them out. -->
   <div class="milestone-toasts" id="milestone-toasts" aria-live="polite"></div>
@@ -227,24 +268,26 @@
   </footer>
 
   <!-- species.js must load first: script.js uses the SPECIES list it creates -->
-  <script src="species.js?v=10"></script>
-  <script src="sounds.js?v=10"></script>
-  <script src="traits.js?v=10"></script>
-  <script src="scenes.js?v=10"></script>
+  <script src="species.js?v=12"></script>
+  <script src="sounds.js?v=12"></script>
+  <script src="traits.js?v=12"></script>
+  <script src="scenes.js?v=12"></script>
   <!-- NEW (2026-12-12): branching evolution paths -->
-  <script src="evolution.js?v=10"></script>
+  <script src="evolution.js?v=12"></script>
   <!-- NEW (2026-12-12): accessories you earn by studying -->
-  <script src="accessories.js?v=10"></script>
+  <script src="accessories.js?v=12"></script>
   <!-- NEW (2026-12-12): speech bubbles -->
-  <script src="speech.js?v=10"></script>
+  <script src="speech.js?v=12"></script>
   <!-- NEW (2026-12-12): the cozy study room -->
-  <script src="room.js?v=10"></script>
-  <script src="script.js?v=10"></script>
+  <script src="room.js?v=12"></script>
+  <script src="script.js?v=12"></script>
   <!-- NEW (2026-12-12): the share card (uses things script.js sets up, so it loads after it) -->
-  <script src="share.js?v=10"></script>
+  <script src="share.js?v=12"></script>
   <!-- NEW (2026-12-12): task history -->
-  <script src="history.js?v=10"></script>
+  <script src="history.js?v=12"></script>
   <!-- NEW (2026-12-12): the Milestone Journal (loads last: it uses things from all the others) -->
-  <script src="achievements.js?v=10"></script>
+  <script src="achievements.js?v=12"></script>
+  <!-- NEW (2026-12-12): the timer settings (custom focus and break lengths) -->
+  <script src="timer-settings.js?v=12"></script>
 </body>
 </html>

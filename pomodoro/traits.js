@@ -131,8 +131,10 @@ function isActiveNow(effect) {
 }
 
 // How many focus sessions you've finished today
+// CHANGED (2026-12-12): counted in classic 25-minute sessions (50 minutes today = 2), to
+// match how rewardFocusSession decides "which session of the day" it is
 function sessionsToday() {
-  return data.todayDate === todayString() ? data.todayCount : 0;
+  return data.todayDate === todayString() ? Math.floor(data.todayMinutes / STANDARD_MINUTES) : 0;
 }
 
 // Would this effect help you if you started a session right now?
@@ -203,7 +205,8 @@ function effectBonus(effect, baseXP, info) {
     case "perCollected":
       return Math.min(effect.max, effect.xp * countCollected());
     case "perSessions":
-      return Math.min(effect.max, effect.xp * Math.floor(data.totalSessions / effect.every));
+      // CHANGED (2026-12-12): counts your focus time in 25-minute sessions, so tiny sessions don't count extra
+      return Math.min(effect.max, effect.xp * Math.floor(data.focusMinutes / STANDARD_MINUTES / effect.every));
     case "lucky":
       return Math.random() < effect.chance ? baseXP : 0;    // double = the base XP again
     default:

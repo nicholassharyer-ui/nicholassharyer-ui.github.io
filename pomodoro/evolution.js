@@ -15,7 +15,10 @@ const PATHS = {
 const EVOLVE_STAGE = 3;
 
 // Called after every finished focus session: adds it to the pet's habit counts.
-function recordHabit(pet) {
+// CHANGED (2026-12-12): "size" is the session's length compared with a classic 25-minute
+// session (50 min = 2, 5 min = 0.2). Longer sessions count for more, so lots of tiny
+// sessions can't push a pet onto the Blaze path ("3+ sessions a day") too easily.
+function recordHabit(pet, size = 1) {
   // Older saves don't have habits yet, so start them at zero
   if (pet.habits === undefined) {
     pet.habits = { dawn: 0, dusk: 0, midday: 0, sessions: 0, days: 0, lastDay: null };
@@ -23,13 +26,13 @@ function recordHabit(pet) {
   const habits = pet.habits;
   const hour = new Date().getHours();
   if (hour >= 4 && hour < 14) {
-    habits.dawn = habits.dawn + 1;           // 4 am to 2 pm
+    habits.dawn = habits.dawn + size;        // 4 am to 2 pm   (CHANGED (2026-12-12): + size, not + 1)
   } else if (hour >= 18 || hour < 4) {
-    habits.dusk = habits.dusk + 1;           // 6 pm to 4 am
+    habits.dusk = habits.dusk + size;        // 6 pm to 4 am
   } else {
-    habits.midday = habits.midday + 1;       // 2 pm to 6 pm
+    habits.midday = habits.midday + size;    // 2 pm to 6 pm
   }
-  habits.sessions = habits.sessions + 1;
+  habits.sessions = habits.sessions + size;
   if (habits.lastDay !== todayString()) {    // the first session on a new day
     habits.days = habits.days + 1;
     habits.lastDay = todayString();

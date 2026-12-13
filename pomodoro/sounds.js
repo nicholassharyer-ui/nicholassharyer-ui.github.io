@@ -291,6 +291,16 @@ const SOUNDS = {
     noise({ length: 0.12, from: 3000, to: 800, kind: "bandpass", volume: 0.3 });
     chime(0.1, 0.08);
   },
+  // NEW (2026-12-12): soft twinkling bells for the shiny bonus hint. Quiet on purpose:
+  // a gentle "ooh, magic" rather than an alarm.
+  sparkle() {
+    const bells = [1568, 2093, 2637, 3136, 2637];       // G, C, E, G, E (high and bell-like)
+    bells.forEach(function (pitch, i) {
+      tone({ pitches: [[0, pitch], [0.6, pitch]], start: i * 0.09, volume: 0.035 });
+      tone({ pitches: [[0, pitch * 2], [0.3, pitch * 2]], start: i * 0.09, volume: 0.01 });   // a faint shimmer on top
+    });
+    noise({ length: 0.5, start: 0.05, from: 7000, to: 9000, kind: "bandpass", volume: 0.015 });
+  },
 };
 
 // Plays a sound by name, unless sound is switched off.

@@ -29,12 +29,15 @@ function starPoints(x, y, outer, inner) {
   return points.join(" ");
 }
 
+// CHANGED (2026-12-12): the "Finish N sessions" goals count data.fullSessions, sessions of
+// 15 minutes or more (like the Milestone Journal does), so tiny 5-minute sessions can't
+// unlock them in no time. Everyone's older sessions were 25 minutes, so they all still count.
 const ACCESSORIES = [
   // ----- Head -----
   {
     id: "partyhat", name: "Party Hat", slot: "head", color: "#d6488f",
-    goal: "Finish your first session",
-    earned: () => data.totalSessions >= 1,
+    goal: "Finish your first session (15+ min)",
+    earned: () => data.fullSessions >= 1,
     art: `<polygon points="84,76 100,30 116,76" fill="#ff8fb1" stroke="auto" />
       <circle cx="94" cy="62" r="3" fill="#ffd84d" /><circle cx="104" cy="50" r="3" fill="#7fd6ff" />
       <circle cx="106" cy="68" r="3" fill="#7cc35b" />
@@ -50,8 +53,8 @@ const ACCESSORIES = [
   },
   {
     id: "flowercrown", name: "Flower Crown", slot: "head", color: "#c2407a",
-    goal: "Finish 10 sessions",
-    earned: () => data.totalSessions >= 10,
+    goal: "Finish 10 sessions (15+ min)",
+    earned: () => data.fullSessions >= 10,
     art: [68, 84, 100, 116, 132].map((x, i) => `
       <circle cx="${x}" cy="${i === 2 ? 66 : i % 4 === 0 ? 74 : 69}" r="7"
               fill="${["#ff8fbf", "#ffd84d", "#b98cff", "#ffd84d", "#ff8fbf"][i]}" stroke="auto" />
@@ -59,8 +62,8 @@ const ACCESSORIES = [
   },
   {
     id: "wizardhat", name: "Wizard Hat", slot: "head", color: "#5b3fa8",
-    goal: "Finish 25 sessions",
-    earned: () => data.totalSessions >= 25,
+    goal: "Finish 25 sessions (15+ min)",
+    earned: () => data.fullSessions >= 25,
     art: `<path d="M74 78 Q92 50 102 18 Q112 50 128 78 Z" fill="#6a4fb8" stroke="auto" />
       <ellipse cx="100" cy="78" rx="40" ry="8" fill="#5a3fa0" stroke="auto" />
       <path d="M98 44 l2 -6 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 z" fill="#ffd84d" />
@@ -92,8 +95,8 @@ const ACCESSORIES = [
   // ----- Face -----
   {
     id: "glasses", name: "Study Glasses", slot: "face", color: "#7a4a2a",
-    goal: "Finish 5 sessions",
-    earned: () => data.totalSessions >= 5,
+    goal: "Finish 5 sessions (15+ min)",
+    earned: () => data.fullSessions >= 5,
     art: `<g fill="none" stroke="#5a3a22" stroke-width="3.5">
         <circle cx="76" cy="112" r="15" /><circle cx="124" cy="112" r="15" />
         <path d="M91 110 Q100 104 109 110" />
@@ -113,8 +116,8 @@ const ACCESSORIES = [
   },
   {
     id: "monocle", name: "Fancy Monocle", slot: "face", color: "#8a6a1a",
-    goal: "Finish 50 sessions",
-    earned: () => data.totalSessions >= 50,
+    goal: "Finish 50 sessions (15+ min)",
+    earned: () => data.fullSessions >= 50,
     art: `<circle cx="124" cy="112" r="15" fill="none" stroke="#c9a227" stroke-width="3.5" />
       <circle cx="124" cy="112" r="13" fill="#ffffff" opacity="0.25" />
       <path d="M137 120 Q146 140 136 156" stroke="#c9a227" stroke-width="2" fill="none" />`,
@@ -131,8 +134,8 @@ const ACCESSORIES = [
   },
   {
     id: "scarf", name: "Cozy Scarf", slot: "neck", color: "#3f8a4a",
-    goal: "Finish 15 sessions",
-    earned: () => data.totalSessions >= 15,
+    goal: "Finish 15 sessions (15+ min)",
+    earned: () => data.fullSessions >= 15,
     art: `<path d="M44 140 Q100 162 156 140 L158 154 Q100 176 42 154 Z" fill="#5fae5a" stroke="auto" />
       <rect x="124" y="150" width="16" height="30" rx="4" transform="rotate(-10 132 150)" fill="#5fae5a" stroke="auto" />
       <path d="M70 150 L72 164 M100 154 L100 168" stroke="#ffffff" stroke-width="4" />`,

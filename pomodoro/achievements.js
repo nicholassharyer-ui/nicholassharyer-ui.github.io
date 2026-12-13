@@ -332,22 +332,24 @@ const studyDayCount = () => m().studyDays.length + m().extraDays;
 const flagCount = name => (m().flags[name] ? 1 : 0);
 const isPetGraduate = () => data.pet !== null && getStageIndex(data.pet.xp) === STAGES.length - 1;
 
+// CHANGED (2026-12-12): session milestones count data.fullSessions, focus sessions of
+// 15 minutes or more. Shorter ones still count as study days (Consistency).
 const MILESTONES = [
   // --- Focus & Productivity ---
   { id: "baby-steps", name: "Baby Steps", category: "focus", rarity: "common", icon: "footprints",
-    text: "Complete 1 focus session", goal: 1, unit: "session", progress: () => data.totalSessions },
+    text: "Complete 1 focus session (15+ min)", goal: 1, unit: "session", progress: () => data.fullSessions },
   { id: "finding-my-rhythm", name: "Finding My Rhythm", category: "focus", rarity: "common", icon: "notes",
-    text: "Complete 5 focus sessions", goal: 5, unit: "sessions", progress: () => data.totalSessions },
+    text: "Complete 5 focus sessions (15+ min)", goal: 5, unit: "sessions", progress: () => data.fullSessions },
   { id: "locked-in", name: "Locked In", category: "focus", rarity: "common", icon: "padlock",
-    text: "Complete 10 focus sessions", goal: 10, unit: "sessions", progress: () => data.totalSessions },
+    text: "Complete 10 focus sessions (15+ min)", goal: 10, unit: "sessions", progress: () => data.fullSessions },
   { id: "in-the-zone", name: "In the Zone", category: "focus", rarity: "uncommon", icon: "target",
-    text: "Complete 25 focus sessions", goal: 25, unit: "sessions", progress: () => data.totalSessions },
+    text: "Complete 25 focus sessions (15+ min)", goal: 25, unit: "sessions", progress: () => data.fullSessions },
   { id: "academic-weapon", name: "Academic Weapon", category: "focus", rarity: "rare", icon: "pencil",
-    text: "Complete 50 focus sessions", goal: 50, unit: "sessions", progress: () => data.totalSessions },
+    text: "Complete 50 focus sessions (15+ min)", goal: 50, unit: "sessions", progress: () => data.fullSessions },
   { id: "focus-master", name: "Focus Master", category: "focus", rarity: "epic", icon: "tomato",
-    text: "Complete 100 focus sessions", goal: 100, unit: "sessions", progress: () => data.totalSessions },
+    text: "Complete 100 focus sessions (15+ min)", goal: 100, unit: "sessions", progress: () => data.fullSessions },
   { id: "mountain-of-progress", name: "A Mountain of Progress", category: "focus", rarity: "legendary", icon: "mountain",
-    text: "Complete 250 focus sessions", goal: 250, unit: "sessions", progress: () => data.totalSessions },
+    text: "Complete 250 focus sessions (15+ min)", goal: 250, unit: "sessions", progress: () => data.fullSessions },
   { id: "getting-things-done", name: "Getting Things Done", category: "focus", rarity: "uncommon", icon: "clipboard",
     text: "Tick off 10 tasks with the ✓ Done button", goal: 10, unit: "tasks", progress: () => data.tasksDone || 0 },
   { id: "task-terminator", name: "Task Terminator", category: "focus", rarity: "epic", icon: "stamp",
@@ -369,7 +371,7 @@ const MILESTONES = [
 
   // --- Pet Companionship ---
   { id: "first-adventure", name: "Our First Adventure", category: "pets", rarity: "common", icon: "paw",
-    text: "Complete a focus session with a pet", goal: 1, unit: "session", progress: () => data.totalSessions },
+    text: "Complete a focus session (15+ min) with a pet", goal: 1, unit: "session", progress: () => data.fullSessions },
   { id: "growing-together", name: "Growing Together", category: "pets", rarity: "uncommon", icon: "sprout",
     text: "Evolve a pet for the first time (at Teen)", goal: 1, unit: "evolution",
     progress: () => m().evolutionsBefore + m().evolvedPets.length },
@@ -380,7 +382,7 @@ const MILESTONES = [
     text: "Evolve 5 different pets", goal: 5, unit: "evolutions",
     progress: () => m().evolutionsBefore + m().evolvedPets.length },
   { id: "true-companion", name: "A True Companion", category: "pets", rarity: "legendary", icon: "hearts",
-    text: "Complete 100 focus sessions with the same pet", goal: 100, unit: "sessions",
+    text: "Complete 100 focus sessions (15+ min) with the same pet", goal: 100, unit: "sessions",
     progress: () => Math.max(m().bestPetSessions, data.pet ? data.pet.sessions || 0 : 0) },
 
   // --- Collection ---
@@ -533,7 +535,9 @@ function importPastProgress() {
   if (complete) {
     for (const a of MILESTONES) {
       const n = goalOf(a);
-      if (a.unit.startsWith("session") && a.id !== "true-companion" && sorted[n - 1]) dates[a.id] = sorted[n - 1].day;
+      // CHANGED (2026-12-12): only sessions of 15+ minutes count (older entries were all 25)
+      const counted = sorted.filter(s => (s.minutes || STANDARD_MINUTES) >= COUNTED_MINUTES);
+      if (a.unit.startsWith("session") && a.id !== "true-companion" && counted[n - 1]) dates[a.id] = counted[n - 1].day;
       if (a.category === "consistency" && save.extraDays === 0 && days[n - 1]) dates[a.id] = days[n - 1];
       if (a.category === "collection" && a.unit === "species" && discovered.length === speciesOrder.length && speciesOrder[n - 1]) {
         dates[a.id] = sorted.find(s => s.species === speciesOrder[n - 1]).day;
@@ -587,7 +591,8 @@ function setFlag(name) {
 
 // Called by rewardFocusSession (script.js) at the end of every finished focus session.
 // daysAway = how many days since you last studied (worked out before this session), or null.
-function milestonesAfterSession(daysAway) {
+// CHANGED (2026-12-12): minutes = how long the session was
+function milestonesAfterSession(daysAway, minutes) {
   const save = m();
   const today = todayString();
   const hour = new Date().getHours();
@@ -597,7 +602,10 @@ function milestonesAfterSession(daysAway) {
   }
 
   ensurePetId(data.pet);
-  data.pet.sessions = (data.pet.sessions || 0) + 1;
+  // CHANGED (2026-12-12): only sessions of 15+ minutes count for "A True Companion"
+  if (minutes >= COUNTED_MINUTES) {
+    data.pet.sessions = (data.pet.sessions || 0) + 1;
+  }
   save.bestPetSessions = Math.max(save.bestPetSessions, data.pet.sessions);
   if (getStageIndex(data.pet.xp) >= 1 && !save.discovered.includes(data.pet.species)) {
     save.discovered.push(data.pet.species);     // it hatched: a new species discovered!
@@ -868,22 +876,29 @@ function sayWhenQuiet(text, tries = 14) {
     return;
   }
   if (pet.dataset.stage === "egg") {
-    say("*happy wiggle* ✨");
+    say("*happy wiggle* ✨", 4000, null, SPEECH_PRIORITY.milestone);   // CHANGED (2026-12-13)
   } else {
-    say(PET_SOUNDS[data.pet.species] + " " + text, 4500);
+    // CHANGED (2026-12-13): milestone lines are fairly important (see SPEECH_PRIORITY)
+    say(PET_SOUNDS[data.pet.species] + " " + text, 4500, null, SPEECH_PRIORITY.milestone);
   }
 }
 
+// CHANGED (2026-12-13): more milestone lines (Blend 2.0)
 const MILESTONE_LINES = [
   name => "We earned “" + name + "”! 🏅",
   name => "A new milestone: “" + name + "”! ✨",
   name => "“" + name + "”! That's going in the Journal! 📔",
+  name => "“" + name + "”! A new page in our journal!",
+  name => "“" + name + "”! That little win is worth keeping.",
+  name => "“" + name + "”! I'm doing a tiny happy dance.",
+  name => "“" + name + "”! A memory to celebrate together.",
 ];
 
 function showNextCelebration() {
   // Wait if: one is already showing, nothing's waiting, you're focusing,
   // or the share pop-up is open (it would cover the notice)
-  if (toastOnScreen || celebrationQueue.length === 0 || focusRunning() || shareDialog.open) {
+  // CHANGED (2026-12-12): waits for ANY pop-up window (share card or timer settings)
+  if (toastOnScreen || celebrationQueue.length === 0 || focusRunning() || document.querySelector("dialog[open]")) {
     return;
   }
   const item = celebrationQueue.shift();

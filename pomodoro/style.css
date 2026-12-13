@@ -165,6 +165,58 @@
   animation: jump 0.9s ease-out infinite;
 }
 
+/* NEW (2026-12-13): Blend 2.0 personality animations.
+   Whole-body motions: a species can set "motion" in species.js. The rules above for
+   focus, sad and celebrate still win, because they are more specific. */
+@keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.025, 1.035); } }
+@keyframes waddle  { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes squash  { 0%, 100% { transform: scale(1, 1); } 40% { transform: scale(1.07, 0.92); }
+                     65% { transform: scale(0.97, 1.04) translateY(-3px); } }
+@keyframes float   { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+.bounce.motion-breathe { animation-name: breathe; animation-duration: 3.6s; }
+.bounce.motion-waddle  { animation-name: waddle;  animation-duration: 1.8s; }
+.bounce.motion-squash  { animation-name: squash;  animation-duration: 2.2s; }
+.bounce.motion-float   { animation-name: float;   animation-duration: 3.4s; }
+
+/* Moving parts. "transform-box: fill-box" makes transform-origin measure from the part
+   itself (0% = its left or top edge, 100% = its right or bottom edge). */
+@keyframes twitch  { 0%, 86%, 100% { transform: rotate(0deg); } 89% { transform: rotate(-9deg); }
+                     92% { transform: rotate(4deg); } 95% { transform: rotate(-4deg); } }
+@keyframes flap-l  { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-7deg); } }
+@keyframes flap-r  { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(7deg); } }
+@keyframes flutter-l { 0%, 70%, 100% { transform: rotate(0deg); } 76%, 88% { transform: rotate(-14deg); } 82%, 94% { transform: rotate(2deg); } }
+@keyframes flutter-r { 0%, 70%, 100% { transform: rotate(0deg); } 76%, 88% { transform: rotate(14deg); } 82%, 94% { transform: rotate(-2deg); } }
+@keyframes sway    { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes flicker { 0%, 100% { transform: scale(1, 1) rotate(0deg); } 30% { transform: scale(0.96, 1.06) rotate(-3deg); }
+                     65% { transform: scale(1.03, 0.97) rotate(2deg); } }
+.twitch, .wiggle, .flap-l, .flap-r, .sway, .drift, .flicker {
+  transform-box: fill-box;
+}
+.twitch  { transform-origin: 40% 100%; animation: twitch 6s ease-in-out infinite; }
+.wiggle  { transform-origin: 40% 100%; animation: twitch 5s ease-in-out infinite 1.5s; }
+.flap-l  { transform-origin: 100% 10%; animation: flap-l 3.2s ease-in-out infinite; }
+.flap-r  { transform-origin: 0% 10%;   animation: flap-r 3.2s ease-in-out infinite; }
+.flap-l.slow, .flap-r.slow { animation-duration: 4.8s; }
+.flap-l.flutter { animation: flutter-l 5s ease-in-out infinite; }
+.flap-r.flutter { animation: flutter-r 5s ease-in-out infinite; }
+.sway    { transform-origin: 50% 100%; animation: sway 4s ease-in-out infinite; }
+.drift   { transform-origin: 0% 100%;  animation: sway 3.6s ease-in-out infinite; }
+.drift.d2 { animation-duration: 4.4s; animation-delay: -1.2s; }
+.drift.d3 { animation-duration: 5.2s; animation-delay: -2.6s; }
+.flicker { transform-origin: 50% 100%; animation: flicker 2.6s ease-in-out infinite; }
+
+/* While studying, quick movements stop and gentle ones slow right down */
+.pet[data-state="focus"] :is(.twitch, .wiggle, .flap-l.flutter, .flap-r.flutter) { animation: none; }
+.pet[data-state="focus"] :is(.flap-l, .flap-r, .sway, .drift, .flicker, .swish) { animation-duration: 8s; }
+
+/* Some people find movement on screen uncomfortable: their device can ask for less */
+@media (prefers-reduced-motion: reduce) {
+  .twitch, .wiggle, .flap-l, .flap-r, .sway, .drift, .flicker, .swish,
+  .bounce.motion-breathe, .bounce.motion-waddle, .bounce.motion-squash, .bounce.motion-float {
+    animation: none;
+  }
+}
+
 /* The glow behind secret pets gently pulses */
 @keyframes pulse {
   0%, 100% { opacity: 0.6; transform: scale(0.95); }
@@ -2107,5 +2159,326 @@ footer a {
   }
   .milestone-toast.leaving {
     opacity: 0;
+  }
+}
+
+/* =====================================================================
+   NEW (2026-12-12): Timer settings
+   A small cream pop-up like the share card one. Preset cards light up in
+   your pet's colours (--pet1, --pet2); the summary is a handwritten note.
+   ===================================================================== */
+
+/* The "⏱️ 25 / 5 min" button under the timer ring */
+.timer-settings-button {
+  display: inline-block;
+  margin: 2px 0 12px;
+  padding: 4px 14px;
+  border: 2px dashed color-mix(in srgb, var(--pet1) 40%, #ecd5bb);
+  border-radius: 999px;
+  background: transparent;
+  color: color-mix(in srgb, var(--pet1) 80%, #3d2a1e);
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+.timer-settings-button:hover {
+  border-style: solid;
+  background: color-mix(in srgb, var(--pet2) 12%, #fff8ee);
+}
+
+.timer-dialog {
+  width: min(540px, 100% - 24px);
+  max-height: calc(100% - 24px);
+  padding: 26px 24px 22px;
+  border: none;
+  border-radius: 28px;
+  background: #fffaf2;
+  color: #4a3426;
+  text-align: center;
+  box-shadow: 0 30px 80px rgba(30, 15, 10, 0.35);
+}
+.timer-dialog::backdrop {
+  background: rgba(30, 20, 40, 0.55);
+  backdrop-filter: blur(4px);
+}
+.timer-dialog[open] {
+  animation: timer-dialog-in 0.25s ease-out;
+}
+@keyframes timer-dialog-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+}
+/* The heading in the pet's two colours, like the share card's */
+.timer-heading {
+  margin: 0;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  background: linear-gradient(90deg, var(--pet1), var(--pet2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.timer-help {
+  margin: 4px 0 16px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* --- The four preset cards (2 × 2) --- */
+.timer-presets {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.timer-preset {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 12px 8px 10px;
+  border: 2px solid #ecd5bb;
+  border-radius: 18px;
+  background: #fff3e3;
+  color: #4a3426;
+  font-family: "Fredoka", system-ui, sans-serif;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+.timer-preset:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--pet1) 45%, #ecd5bb);
+}
+.timer-preset.picked {
+  border-color: var(--pet1);
+  background: color-mix(in srgb, var(--pet2) 16%, #fff8ee);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pet1) 18%, transparent);
+}
+.preset-emoji {
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+.preset-name {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.preset-times {
+  color: color-mix(in srgb, var(--pet1) 80%, #3d2a1e);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+/* "✨ ×1.5 shiny" in gold and lavender */
+.preset-shiny {
+  margin-top: 3px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #fff1c4, #efe4ff);
+  color: #6a4fa3;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+/* --- Your own lengths --- */
+.timer-custom {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 2px dashed #ecd5bb;
+  border-radius: 18px;
+  text-align: left;
+}
+.timer-custom-title {
+  margin: 0 0 6px;
+  color: #6b4a34;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.timer-custom-tag {
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pet2) 20%, #fff3e3);
+  color: color-mix(in srgb, var(--pet1) 85%, #3d2a1e);
+  font-size: 0.8rem;
+}
+.timer-field {
+  display: grid;
+  grid-template-columns: 74px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+.timer-field-name {
+  color: #4a3426;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+.timer-slider {
+  width: 100%;
+  min-height: 28px;            /* a big enough target for fingers */
+  accent-color: var(--pet1);   /* the slider takes your pet's colour */
+}
+.timer-number {
+  color: var(--muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.timer-number input {
+  width: 4.2em;
+  padding: 5px 6px;
+  border: 2px solid #ecd5bb;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #4a3426;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 1rem;
+  text-align: center;
+}
+.timer-number input:focus {
+  border-color: var(--pet1);
+  outline: none;
+}
+.timer-number input[aria-invalid="true"] {
+  border-color: #d9473f;
+  background: #fff1ef;
+}
+.timer-error {
+  margin: 4px 0 0;
+  color: #b83a30;
+  font-family: "Patrick Hand", cursive;
+  font-size: 1.05rem;
+}
+
+/* --- The summary: a handwritten note --- */
+.timer-summary {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: #fff3e3;
+  list-style: none;
+  text-align: left;
+}
+.timer-summary li {
+  padding: 3px 0;
+  color: #5a4a3e;
+  font-family: "Patrick Hand", cursive;
+  font-size: 1.1rem;
+  line-height: 1.25;
+}
+.timer-summary b {
+  color: #4a3426;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 0.95rem;
+}
+.timer-summary small {
+  color: #8a6a52;
+  font-size: 0.95rem;
+}
+.timer-summary li.yes { color: #3f7a45; }
+.timer-summary li.no  { color: #a0622a; }
+.timer-summary li.shiny b { color: #6a4fa3; }
+.timer-note {
+  margin: 10px 0 0;
+  color: #6b4a34;
+  font-family: "Patrick Hand", cursive;
+  font-size: 1.05rem;
+}
+
+/* --- The buttons --- */
+.timer-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+.timer-dialog .button {
+  padding: 10px 26px;
+  font-size: 1rem;
+}
+.timer-dialog .button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.timer-restore {
+  margin-top: 10px;
+  padding: 4px 10px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 0.85rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.timer-restore:hover {
+  color: #6b4a34;
+}
+
+/* History: how long each session was */
+.history-length {
+  padding: 0 7px;
+  border-radius: 999px;
+  background: #e8eefa;
+  color: #2f4a7a;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* --- The shiny bonus speech bubble: gold and lavender, with twinkling sparkles --- */
+.speech.shiny-hint {
+  border-color: #d9b44a;
+  background: linear-gradient(135deg, #fffaf0, #f2eaff);
+  color: #6a4fa3;
+  box-shadow: 0 4px 16px rgba(160, 120, 220, 0.3);
+}
+.speech.shiny-hint::after {
+  border-color: #d9b44a;
+  background: #f6f0fb;
+}
+.speech.shiny-hint.pop {
+  animation: shiny-bubble-in 0.6s ease-out;   /* a gentler, slower entrance */
+}
+@keyframes shiny-bubble-in {
+  from { transform: translate(-50%, calc(-100% - 4px)) scale(0.85); opacity: 0; }
+  to   { transform: translate(-50%, calc(-100% - 12px)) scale(1);   opacity: 1; }
+}
+.speech .spark {
+  position: absolute;
+  color: #e0b13c;
+  font-size: 0.9rem;
+  animation: spark-twinkle 1.6s ease-in-out infinite;
+}
+.speech .spark-1 { top: -10px; left: -6px; }
+.speech .spark-2 { top: -12px; right: 14px; color: #a98cdb; animation-delay: 0.5s; }
+.speech .spark-3 { bottom: -6px; right: -8px; animation-delay: 1s; }
+@keyframes spark-twinkle {
+  0%, 100% { opacity: 0.3; transform: scale(0.7); }
+  50%      { opacity: 1;   transform: scale(1.15); }
+}
+
+/* Phones: the pop-up fills more of the screen and the rows get room to breathe */
+@media (max-width: 520px) {
+  .timer-dialog {
+    padding: 22px 14px 18px;
+  }
+  .timer-field {
+    grid-template-columns: 1fr auto;
+  }
+  .timer-field .timer-slider {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timer-dialog[open], .speech.shiny-hint.pop, .speech .spark {
+    animation: none;
+  }
+  .timer-preset, .timer-preset:hover {
+    transition: none;
+    transform: none;
   }
 }

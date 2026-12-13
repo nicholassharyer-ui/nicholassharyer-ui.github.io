@@ -61,12 +61,13 @@ taskDoneButton.addEventListener("click", function () {
   saveData();
   message.textContent = "✓ “" + task + "” done! That's " + data.tasksDone
     + (data.tasksDone === 1 ? " task" : " tasks") + " ticked off.";
-  petSay("done");
+  petSay("taskDone");   // CHANGED (2026-12-13): its own task lines (quiet if you're focusing)
   noteTaskDone();   // achievements.js
 });
 
 // Called by rewardFocusSession (script.js) when a focus session is finished.
-function recordSession(xpEarned) {
+// CHANGED (2026-12-12): "minutes" is how long the session really was
+function recordSession(xpEarned, minutes) {
   const now = new Date();
   data.history.push({
     day: todayString(),
@@ -74,7 +75,7 @@ function recordSession(xpEarned) {
     task: data.currentTask.trim(),
     species: data.pet.species,
     name: data.pet.name,
-    minutes: FOCUS_MINUTES,
+    minutes: minutes,   // CHANGED (2026-12-12): the real length (older entries say 25, which they were)
     xp: xpEarned,
   });
   // NEW (2026-12-12): a session on a named task means that task can now be ticked off
@@ -122,30 +123,39 @@ function escapeHTML(text) {
   return div.innerHTML;
 }
 
+// NEW (2026-12-12): how long a saved session was. Entries saved before timer settings
+// existed were all 25 minutes long.
+function sessionMinutes(session) {
+  return typeof session.minutes === "number" ? session.minutes : STANDARD_MINUTES;
+}
+
 function buildHistory() {
   const history = data.history;
 
   // --- 1. The three totals ---
   const today = history.filter(s => s.day === todayString());
   const week = history.filter(s => daysSince(s.day) < 7);
-  const sum = list => list.reduce((total, s) => total + s.minutes, 0);   // adds up the minutes
+  // CHANGED (2026-12-12): sessions can be any length now, so this adds up each one's real minutes
+  // (an entry without a length counts as 25, the only length there used to be)
+  const sum = list => list.reduce((total, s) => total + sessionMinutes(s), 0);
   historyStats.innerHTML = `
     <div class="history-stat"><b>${today.length}</b><span>today</span><small>${formatMinutes(sum(today))}</small></div>
     <div class="history-stat"><b>${week.length}</b><span>last 7 days</span><small>${formatMinutes(sum(week))}</small></div>
-    <div class="history-stat"><b>${data.totalSessions}</b><span>all time</span><small>${formatMinutes(data.totalSessions * FOCUS_MINUTES)}</small></div>`;
+    <div class="history-stat"><b>${data.totalSessions}</b><span>all time</span><small>${formatMinutes(data.focusMinutes)}</small></div>`;
 
   // --- 2. The bar chart: sessions on each of the last 7 days ---
   const days = [];
   for (let n = 6; n >= 0; n--) {
     const day = dayStringDaysAgo(n);
-    days.push({ day: day, count: history.filter(s => s.day === day).length });
+    const onDay = history.filter(s => s.day === day);
+    days.push({ day: day, count: onDay.length, minutes: sum(onDay) });   // CHANGED (2026-12-12): + minutes
   }
   const most = Math.max(1, ...days.map(d => d.count));   // the tallest bar
   historyChart.innerHTML = days.map(function (d) {
     const label = new Date(d.day + "T00:00").toLocaleDateString(undefined, { weekday: "short" });
     const isToday = d.day === todayString();
     const tip = dayTitle(d.day) + ": " + d.count + (d.count === 1 ? " session" : " sessions")
-      + " · " + formatMinutes(d.count * FOCUS_MINUTES);
+      + " · " + formatMinutes(d.minutes);   // CHANGED (2026-12-12): real minutes
     // --h is the bar's height as a fraction of the tallest one
     return `<div class="bar-col${isToday ? " today" : ""}" title="${tip}" aria-label="${tip}" role="img">
         <span class="bar-value">${isToday || d.count === most ? d.count : ""}</span>
@@ -171,13 +181,17 @@ function buildHistory() {
         html += "</ul>";
       }
       currentDay = s.day;
-      const dayCount = history.filter(x => x.day === s.day).length;
-      html += `<h3 class="history-day">${dayTitle(s.day)} <small>${dayCount} ${dayCount === 1 ? "session" : "sessions"}</small></h3><ul>`;
+      const sameDay = history.filter(x => x.day === s.day);
+      const dayCount = sameDay.length;
+      // CHANGED (2026-12-12): also shows the day's total focus time
+      html += `<h3 class="history-day">${dayTitle(s.day)} <small>${dayCount} ${dayCount === 1 ? "session" : "sessions"} · ${formatMinutes(sum(sameDay))}</small></h3><ul>`;
     }
     const species = findSpecies(s.species);
     html += `<li>
         <span class="history-time">${s.time}</span>
         <span class="history-task">${s.task ? escapeHTML(s.task) : "Focus session"}</span>
+        <!-- NEW (2026-12-12): how long this session was -->
+        <span class="history-length">${sessionMinutes(s)} min</span>
         <span class="history-pet">with ${escapeHTML(s.name)} the ${species ? species.name : "pet"} · +${s.xp} XP</span>
       </li>`;
   }

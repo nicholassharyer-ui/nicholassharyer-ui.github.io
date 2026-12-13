@@ -3,9 +3,40 @@
 
 // ===== 1. Settings =====
 // "const" means the value never changes (like "final" in Java).
-const FOCUS_MINUTES = 25;
-const BREAK_MINUTES = 5;
+// CHANGED (2026-12-12): you now choose your own focus and break lengths (timer-settings.js).
+// These are the defaults, for new players and anyone who hasn't changed them.
+const DEFAULT_FOCUS = 25;
+const DEFAULT_BREAK = 5;
+const FOCUS_LIMITS = { min: 5, max: 120 };   // allowed focus lengths, in minutes
+const BREAK_LIMITS = { min: 1, max: 60 };
+// NEW (2026-12-12): XP is measured against a classic 25-minute session.
+// 25 minutes = the normal reward, 50 minutes = double, 5 minutes = a fifth.
+const STANDARD_MINUTES = 25;
+// NEW (2026-12-12): focus sessions this long or longer count toward session milestones
+const COUNTED_MINUTES = 15;
 const SHINY_CHANCE = 1 / 20;   // each egg has a 1 in 20 chance to hatch shiny
+// NEW (2026-12-12): however lucky you get (trait + long session), a shiny never gets
+// more likely than 1 in 4, so they stay special
+const MAX_SHINY_CHANCE = 1 / 4;
+
+// NEW (2026-12-12): longer focus sessions make the egg that hatches in them more likely
+// to be shiny. Gives the multiplier for a session of this many minutes.
+function shinyDurationBonus(minutes) {
+  if (minutes >= 90) return 2.5;
+  if (minutes >= 60) return 2;
+  if (minutes >= 40) return 1.5;
+  if (minutes >= 25) return 1.25;
+  return 1;
+}
+
+// NEW (2026-12-12): turns a saved value into a whole number of minutes inside the limits,
+// or gives back "fallback" if it isn't a usable number
+function validMinutes(value, limits, fallback) {
+  if (typeof value !== "number" || !Number.isInteger(value)) {
+    return fallback;
+  }
+  return Math.min(limits.max, Math.max(limits.min, value));
+}
 
 // The pet's stages, and how much XP it needs to reach each one.
 // This is an array of objects: a bit like an array of small Java objects
@@ -40,6 +71,12 @@ function loadData() {
     soundOn: true,             // pet sounds on or off
     todayDate: null,           // which day todayCount is counting
     todayCount: 0,             // how many sessions you've finished today (some traits use it)
+    // NEW (2026-12-12): timer settings and minute-based totals
+    timer: { focus: DEFAULT_FOCUS, break: DEFAULT_BREAK },   // your chosen lengths, in minutes
+    fullSessions: 0,           // focus sessions of 15+ minutes (milestones and accessories count these)
+    focusMinutes: 0,           // every minute of finished focus sessions, ever (no breaks)
+    todayMinutes: 0,           // focus minutes finished today (some traits use it)
+    xpCarry: 0,                // leftover part of an XP point, saved for the next session
   };
   const savedText = localStorage.getItem(SAVE_KEY);
   if (savedText === null) {
@@ -60,6 +97,24 @@ function loadData() {
 
   // "..." copies every value from an object. Saved values go on top of
   // the defaults, so any new setting we add later still has a value.
+  // NEW (2026-12-12): saves from before timer settings. Every session back then was
+  // 25 minutes, so the minute totals can be worked out exactly from the session counts.
+  if (saved.fullSessions === undefined) {
+    saved.fullSessions = saved.totalSessions || 0;
+  }
+  if (saved.focusMinutes === undefined) {
+    saved.focusMinutes = (saved.totalSessions || 0) * STANDARD_MINUTES;
+  }
+  if (saved.todayMinutes === undefined) {
+    saved.todayMinutes = (saved.todayCount || 0) * STANDARD_MINUTES;
+  }
+  // Make sure the timer settings are sensible whole numbers
+  const timer = saved.timer || {};
+  saved.timer = {
+    focus: validMinutes(timer.focus, FOCUS_LIMITS, DEFAULT_FOCUS),
+    break: validMinutes(timer.break, BREAK_LIMITS, DEFAULT_BREAK),
+  };
+
   return { ...defaults, ...saved };
 }
 
@@ -323,7 +378,8 @@ function buildPetSVG(species, shiny = false, withScene = false, form = null, out
     </g>
 
     <g class="grow" ${shinyFilter}>
-      <g class="bounce" filter="url(#${id}-shadow)">
+      <!-- CHANGED (2026-12-13): some species move their whole body their own way (motion-breathe, motion-waddle...) -->
+      <g class="bounce${species.motion ? " motion-" + species.motion : ""}" filter="url(#${id}-shadow)">
         ${formAura}  <!-- NEW (2026-12-12): evolution aura, behind everything -->
         <g class="back">${species.back || ""}</g>
         <g class="ears">${species.ears || ""}</g>
@@ -370,6 +426,10 @@ function buildPetSVG(species, shiny = false, withScene = false, form = null, out
           <line x1="100" y1="146" x2="100" y2="182" stroke="ink-color" stroke-width="3" />
         </g>
 
+        <!-- CHANGED (2026-12-13): horns, crests and leaves go BEHIND the graduation cap now,
+             so the cap sits on top of the head instead of being cut through -->
+        <g class="top">${species.top || ""}</g>
+
         <!-- CHANGED (2026-12-12): a hat accessory replaces the graduation cap -->
         <g class="cap">${outfit && outfit.head ? "" : `
           <polygon points="56,70 100,50 144,70 100,90" fill="#3d2a1e" stroke="ink" />
@@ -378,7 +438,6 @@ function buildPetSVG(species, shiny = false, withScene = false, form = null, out
           <circle cx="146" cy="96" r="3.5" fill="#f2c14e" />`}
         </g>
 
-        <g class="top">${species.top || ""}</g>
         <g class="outfit">${buildOutfit(outfit, species)}</g>  <!-- NEW (2026-12-12): accessories -->
         ${formCharm}  <!-- NEW (2026-12-12): evolution charm, in front -->
       </g>
@@ -563,6 +622,10 @@ function buildWardrobe() {
         drawCurrentPet();
         buildWardrobe();
         playSound(data.pet.species);
+        // NEW (2026-12-13): the pet comments on its new look (only when it puts something ON)
+        if (!wearing) {
+          petSay("accessoryEquipped");
+        }
       });
     }
     wardrobeGrid.appendChild(button);
@@ -612,7 +675,8 @@ function hatchNewEgg() {
 
   // A new egg always starts with a fresh focus session
   isFocus = true;
-  secondsLeft = FOCUS_MINUTES * 60;
+  phaseMinutes = data.timer.focus;   // CHANGED (2026-12-12): your chosen length
+  secondsLeft = phaseMinutes * 60;
   updateScreen();
 }
 
@@ -747,8 +811,9 @@ function pickSpecies(species) {
   // CHANGED (2026-12-12): drawCurrentPet also switches the page to this pet's colours
   drawCurrentPet();
   showPicker(false);
-  message.textContent = "You picked a " + species.name + " egg! Finish a "
-    + FOCUS_MINUTES + " minute focus session to hatch it.";
+  // CHANGED (2026-12-12): sessions can be any length now, so say how much XP it needs
+  message.textContent = "You picked a " + species.name + " egg! Focus for "
+    + STAGES[1].xp + " minutes in total to hatch it.";
   updatePet();
 }
 
@@ -869,9 +934,13 @@ function celebrate(stateAfter) {
 }
 
 // Called when a full focus session is finished.
-function rewardFocusSession() {
+// CHANGED (2026-12-12): "minutes" is how long the session was (it can be 5 to 120 now)
+function rewardFocusSession(minutes) {
   const oldStage = getStageIndex(data.pet.xp);
   const accessoriesBefore = earnedAccessories();   // NEW (2026-12-12): to spot new unlocks
+  // NEW (2026-12-12): how big this session is compared with a classic 25-minute one
+  // (50 minutes = 2, 15 minutes = 0.6)
+  const size = minutes / STANDARD_MINUTES;
 
   // Facts the traits need, worked out BEFORE we change anything:
   // how long you were away, and which session of the day this is.
@@ -879,23 +948,42 @@ function rewardFocusSession() {
   if (data.todayDate !== todayString()) {
     data.todayDate = todayString();            // a new day: start counting again
     data.todayCount = 0;
+    data.todayMinutes = 0;                     // NEW (2026-12-12)
   }
+  // CHANGED (2026-12-12): "which session of the day" counts in 25-minute sessions, so
+  // splitting your studying into lots of tiny sessions can't reach the "3rd session
+  // of the day" bonuses any sooner than real 25-minute ones would
+  const sessionOfDay = 1 + Math.floor(data.todayMinutes / STANDARD_MINUTES);
   data.todayCount = data.todayCount + 1;
+  data.todayMinutes = data.todayMinutes + minutes;
 
   data.totalSessions = data.totalSessions + 1;
+  data.focusMinutes = data.focusMinutes + minutes;   // NEW (2026-12-12): only focus time, never breaks
+  if (minutes >= COUNTED_MINUTES) {
+    data.fullSessions = data.fullSessions + 1;       // NEW (2026-12-12): 15+ minutes counts for milestones
+  }
   const unlocked = updateStreak();             // must run BEFORE lastStudyDay changes
   data.lastStudyDay = todayString();
 
-  // XP: 1 per focused minute, plus whatever the pet's trait adds
-  const baseXP = FOCUS_MINUTES;
+  // XP: work out the reward for a classic 25-minute session (1 XP per minute plus
+  // whatever the pet's trait adds, exactly as before), then scale it to this
+  // session's length. CHANGED (2026-12-12): the scaling happens once, at the end,
+  // so trait bonuses grow with the session too but never get scaled twice.
+  const baseXP = STANDARD_MINUTES;
   const trait = currentTrait();
   let bonusXP = 0;
   for (const effect of trait.effects) {
-    bonusXP = bonusXP + effectBonus(effect, baseXP, { sessionOfDay: data.todayCount, daysAway: daysAway });
+    bonusXP = bonusXP + effectBonus(effect, baseXP, { sessionOfDay: sessionOfDay, daysAway: daysAway });
   }
-  data.pet.xp = data.pet.xp + baseXP + bonusXP;
-  recordSession(baseXP + bonusXP);             // NEW (2026-12-12): add it to your history (history.js)
-  recordHabit(data.pet);                       // NEW (2026-12-12): remember when you studied
+  // Short sessions can give part of an XP point (e.g. 6.25). We give the whole
+  // points now and save the leftover part for next time, so lots of short
+  // sessions add up to exactly the same XP as one long one (no rounding tricks).
+  const exactXP = (baseXP + bonusXP) * size + data.xpCarry;
+  const earnedXP = Math.floor(exactXP + 0.000001);   // the tiny extra stops 24.999999 from becoming 24
+  data.xpCarry = Math.max(0, exactXP - earnedXP);
+  data.pet.xp = data.pet.xp + earnedXP;
+  recordSession(earnedXP, minutes);            // NEW (2026-12-12): add it to your history (history.js)
+  recordHabit(data.pet, size);                 // NEW (2026-12-12): remember when you studied (weighted by length)
   saveData();
 
   const newStage = getStageIndex(data.pet.xp);
@@ -906,7 +994,13 @@ function rewardFocusSession() {
     // It hatched! Roll the dice: is it a rare shiny?
     const species = findSpecies(data.pet.species);
     // (Some traits, like Lucky Foot, make shinies more likely.)
-    data.pet.shiny = Math.random() < SHINY_CHANCE * shinyMultiplier();
+    // CHANGED (2026-12-12): so does a long session (shinyDurationBonus), up to a 1 in 4 chance at most
+    const shinyChance = Math.min(MAX_SHINY_CHANCE, SHINY_CHANCE * shinyMultiplier() * shinyDurationBonus(minutes));
+    data.pet.shiny = Math.random() < shinyChance;
+    // NEW (2026-12-13): a shiny gets its own extra-special line
+    if (data.pet.shiny) {
+      speech = "shinyFound";
+    }
     saveData();
     drawCurrentPet();   // CHANGED (2026-12-12): redraw (shiny or not, with its outfit)
 
@@ -927,7 +1021,9 @@ function rewardFocusSession() {
     speech = "grew";
     message.textContent = data.pet.name + " grew into a " + STAGES[newStage].name + "!";
   } else {
-    message.textContent = "+" + baseXP + " XP! " + data.pet.name + " is proud of you. Take a break.";
+    // CHANGED (2026-12-12): shows the XP this session really earned
+    message.textContent = "+" + earnedXP + " XP for " + minutes + " minutes! " + data.pet.name
+      + " is proud of you. Take a break.";
   }
 
   // NEW (2026-12-12): reaching Teen? Evolve down the path your habits chose
@@ -943,8 +1039,15 @@ function rewardFocusSession() {
   }
 
   // Call out any trait bonus
-  if (bonusXP > 0) {
-    message.textContent += " ⭐ +" + bonusXP + " bonus XP from " + trait.name + "!";
+  // CHANGED (2026-12-12): the bonus is scaled to the session's length too
+  const shownBonus = Math.round(bonusXP * size);
+  if (shownBonus > 0) {
+    message.textContent += " ⭐ +" + shownBonus + " bonus XP from " + trait.name + "!";
+  }
+  // NEW (2026-12-12): a gentle reminder about the milestone rule
+  if (minutes < COUNTED_MINUTES) {
+    message.textContent += " (Sessions under " + COUNTED_MINUTES
+      + " minutes still earn XP and a study day, but don't count toward session milestones.)";
   }
 
   // NEW (2026-12-12): tell them about any accessory they just earned
@@ -962,7 +1065,7 @@ function rewardFocusSession() {
   }
   // NEW (2026-12-12): update the Milestone Journal (achievements.js). Any new
   // milestones wait until the focus session has properly ended (see finishPeriod).
-  milestonesAfterSession(daysAway);
+  milestonesAfterSession(daysAway, minutes);   // CHANGED (2026-12-12): passes the length
 
   showStreak();
   updatePet();
@@ -1033,7 +1136,11 @@ soundButton.addEventListener("click", function () {
 
 // ===== 9. The timer =====
 let isFocus = true;                        // true = focus time, false = break time
-let secondsLeft = FOCUS_MINUTES * 60;
+// NEW (2026-12-12): how long the focus or break on the clock right now is, in minutes.
+// It's fixed when that phase starts, so changing your settings in the middle of a
+// session never changes that session (it only changes the next ones).
+let phaseMinutes = data.timer.focus;
+let secondsLeft = phaseMinutes * 60;       // CHANGED (2026-12-12): uses your chosen length
 let endTime = null;                        // the clock time when this period ends
 let timerId = null;                        // null = the timer is not running
 
@@ -1051,7 +1158,7 @@ function updateScreen() {
   modeText.textContent = isFocus ? "Focus time" : "Break time";
 
   // NEW (2026-12-12): fill the timer ring. "progress" goes from 0 (just started) to 1 (done).
-  const total = (isFocus ? FOCUS_MINUTES : BREAK_MINUTES) * 60;
+  const total = phaseMinutes * 60;   // CHANGED (2026-12-12): the length of this phase
   const progress = 1 - secondsLeft / total;
   const circumference = 2 * Math.PI * 96;   // the ring's radius is 96
   ringFill.style.strokeDashoffset = circumference * (1 - progress);
@@ -1070,7 +1177,8 @@ function tick() {
   secondsLeft = Math.max(0, Math.ceil(msLeft / 1000));
 
   // NEW (2026-12-12): one cheer at the halfway point of a focus session
-  if (isFocus && !saidHalfway && secondsLeft > 0 && secondsLeft <= FOCUS_MINUTES * 30) {
+  // CHANGED (2026-12-12): halfway through THIS session, however long it is
+  if (isFocus && !saidHalfway && secondsLeft > 0 && secondsLeft <= phaseMinutes * 30) {
     saidHalfway = true;
     petSay("halfway");
   }
@@ -1084,14 +1192,16 @@ function tick() {
 // The focus or break period is over: reward, then switch to the other one.
 function finishPeriod() {
   if (isFocus) {
-    rewardFocusSession();
+    rewardFocusSession(phaseMinutes);   // CHANGED (2026-12-12): rewarded for its real length
   } else {
     message.textContent = "Break's over. Back to focus!";
     petSay("breakOver");   // NEW (2026-12-12)
     pet.dataset.state = "focus";
   }
   isFocus = !isFocus;   // "!" flips true to false and false to true
-  secondsLeft = (isFocus ? FOCUS_MINUTES : BREAK_MINUTES) * 60;
+  // CHANGED (2026-12-12): the next phase uses your current settings
+  phaseMinutes = isFocus ? data.timer.focus : data.timer.break;
+  secondsLeft = phaseMinutes * 60;
   endTime = Date.now() + secondsLeft * 1000;
   // NEW (2026-12-12): the focus session is over and the break has begun, so any new
   // milestones can pop up now (after the pet's own celebration has had a moment)
@@ -1111,7 +1221,7 @@ startButton.addEventListener("click", function () {
     if (isFocus) {
       message.textContent = data.pet.name + " is studying with you.";
       // NEW (2026-12-12): a pep talk, but only at the very start (not after a pause)
-      if (secondsLeft === FOCUS_MINUTES * 60) {
+      if (secondsLeft === phaseMinutes * 60) {   // CHANGED (2026-12-12)
         petSay("start");
         saidHalfway = false;
       }
@@ -1134,16 +1244,18 @@ function stopTimer() {
 // The Reset button puts the timer back to the beginning.
 resetButton.addEventListener("click", function () {
   // Did you quit in the middle of a focus session?
-  const quitEarly = isFocus && secondsLeft < FOCUS_MINUTES * 60;
+  const quitEarly = isFocus && secondsLeft < phaseMinutes * 60;   // CHANGED (2026-12-12)
 
   stopTimer();
   isFocus = true;
-  secondsLeft = FOCUS_MINUTES * 60;
+  phaseMinutes = data.timer.focus;   // CHANGED (2026-12-12): back to a fresh session of your chosen length
+  secondsLeft = phaseMinutes * 60;
 
   if (quitEarly) {
-    // Show a sad face for a few seconds. No XP for unfinished sessions!
-    message.textContent = data.pet.name + " is a little disappointed. Only finished sessions earn XP.";
-    moodOverride = "sad";
+    // CHANGED (2026-12-13): no guilt for stopping early. A calm face and a kind note
+    // (unfinished sessions still don't earn XP).
+    message.textContent = "No worries! Only finished sessions earn XP, so start a new one whenever you're ready.";
+    moodOverride = "okay";
     updatePet();          // NEW (2026-12-12): show the sad face before it speaks
     petSay("quit");       // NEW (2026-12-12)
     setTimeout(function () {
@@ -1183,7 +1295,8 @@ if (data.pet === null || findSpecies(data.pet.species) === undefined) {
   if (data.totalSessions > 0) {
     message.textContent = data.pet.name + " is waiting for you. Press Start to study together.";
   } else {
-    message.textContent = "Finish a " + FOCUS_MINUTES + " minute focus session to hatch your egg.";
+    // CHANGED (2026-12-12): sessions can be any length now
+    message.textContent = "Focus for " + STAGES[1].xp + " minutes in total to hatch your egg.";
   }
   setTimeout(greet, 700);   // NEW (2026-12-12): say hello once the page has settled
 }
