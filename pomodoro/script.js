@@ -502,6 +502,7 @@ collectionButton.addEventListener("click", function () {
   // NEW (2026-12-12): only one drawer open at a time, and the open one's button lights up
   wardrobe.hidden = true;
   historyDrawer.hidden = true;   // NEW (2026-12-12): the History drawer too (history.js)
+  journalDrawer.hidden = true;   // NEW (2026-12-12): and the Milestone Journal (achievements.js)
   showOpenDrawer();
   if (!collection.hidden) {
     buildCollection();
@@ -555,6 +556,10 @@ function buildWardrobe() {
         newOutfit[accessory.slot] = wearing ? null : accessory.id;
         data.pet.outfit = newOutfit;
         saveData();
+        // NEW (2026-12-12): putting something on counts for the "Fashion Forward" milestone
+        if (!wearing) {
+          noteAccessoryEquipped();
+        }
         drawCurrentPet();
         buildWardrobe();
         playSound(data.pet.species);
@@ -571,6 +576,7 @@ wardrobeButton.addEventListener("click", function () {
   wardrobe.hidden = !wardrobe.hidden;
   collection.hidden = true;   // NEW (2026-12-12): only one drawer open at a time
   historyDrawer.hidden = true; // NEW (2026-12-12)
+  journalDrawer.hidden = true; // NEW (2026-12-12): the Milestone Journal
   showOpenDrawer();           // NEW (2026-12-12)
   if (!wardrobe.hidden) {
     buildWardrobe();
@@ -583,6 +589,7 @@ function showOpenDrawer() {
   collectionButton.classList.toggle("open", !collection.hidden);
   wardrobeButton.classList.toggle("open", !wardrobe.hidden);
   historyButton.classList.toggle("open", !historyDrawer.hidden);   // NEW (2026-12-12)
+  journalButton.classList.toggle("open", !journalDrawer.hidden);   // NEW (2026-12-12)
 }
 
 // Moves a Graduate to the shelf and opens the egg picker for a new one.
@@ -953,6 +960,10 @@ function rewardFocusSession() {
     message.textContent += " 🔓 " + data.streak + "-day streak! You unlocked a secret egg: the "
       + species.name + ".";
   }
+  // NEW (2026-12-12): update the Milestone Journal (achievements.js). Any new
+  // milestones wait until the focus session has properly ended (see finishPeriod).
+  milestonesAfterSession(daysAway);
+
   showStreak();
   updatePet();
   celebrate("idle");
@@ -1082,6 +1093,11 @@ function finishPeriod() {
   isFocus = !isFocus;   // "!" flips true to false and false to true
   secondsLeft = (isFocus ? FOCUS_MINUTES : BREAK_MINUTES) * 60;
   endTime = Date.now() + secondsLeft * 1000;
+  // NEW (2026-12-12): the focus session is over and the break has begun, so any new
+  // milestones can pop up now (after the pet's own celebration has had a moment)
+  if (!isFocus) {
+    releaseCelebrations(1500);
+  }
 }
 
 // The Start/Pause button.
@@ -1103,6 +1119,7 @@ startButton.addEventListener("click", function () {
   } else {
     stopTimer();
     message.textContent = "Paused.";
+    releaseCelebrations(600);   // NEW (2026-12-12): paused, so waiting milestones can show
   }
 });
 
@@ -1139,6 +1156,7 @@ resetButton.addEventListener("click", function () {
 
   updatePet();
   updateScreen();
+  releaseCelebrations(600);   // NEW (2026-12-12): show any milestones that were waiting
 });
 
 // ===== 10. Start-up =====

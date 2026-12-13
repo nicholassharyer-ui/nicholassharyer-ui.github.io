@@ -1599,3 +1599,513 @@ footer a {
     width: 100%;
   }
 }
+
+/* =====================================================================
+   NEW (2026-12-12): The Milestone Journal (achievements)
+   A cozy scrapbook: dotted journal paper, cards that lean a little like
+   photos stuck in with washi tape, rounded Fredoka headings in leather
+   brown and handwritten Patrick Hand descriptions.
+   Each card gets its rarity's colours as --r-light, --r-mid and --r-dark
+   (set by achievements.js).
+   ===================================================================== */
+#journal-button::before { content: "📔 "; }
+
+/* The little red "something new" dot on the Journal tab */
+.journal-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-left: 2px;
+  border-radius: 50%;
+  background: #e8574a;
+  box-shadow: 0 0 0 2px #fff3e3;
+  vertical-align: 2px;
+  animation: journal-dot 2s ease-in-out infinite;
+}
+@keyframes journal-dot {
+  50% { transform: scale(1.25); }
+}
+
+/* --- The task box's "✓ Done" button, in the task journal's ink-blue --- */
+.task-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.task-row #task-input {
+  flex: 1;
+  min-width: 0;
+}
+.task-done {
+  padding: 3px 10px;
+  border: 2px solid #b9c7e0;
+  border-radius: 10px;
+  background: #f4f7fd;
+  color: #2f4a7a;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.task-done:hover {
+  border-color: #2f4a7a;
+}
+
+/* --- The drawer: dotted journal paper --- */
+.study > .collection.journal {
+  background:
+    radial-gradient(circle, #ead8c3 1px, transparent 1.3px) 0 0 / 20px 20px,
+    #fffaf2;
+}
+.journal .journal-heading {
+  display: inline-block;
+  position: relative;
+  z-index: 0;            /* keeps the tape strip below behind the words, not behind the page */
+  margin: 0 0 14px;
+  color: #6e3b2e;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 1.5rem;
+}
+/* A strip of tape behind the heading */
+.journal .journal-heading::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -8px;
+  right: -8px;
+  bottom: 2px;
+  height: 0.55em;
+  background: rgba(224, 177, 60, 0.35);
+  transform: rotate(-1deg);
+}
+
+/* The total, bar and "closest next" line */
+.journal-summary {
+  max-width: 520px;
+  margin: 0 auto 18px;
+}
+.journal-total {
+  margin: 0 0 6px;
+  color: #6e3b2e;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 1.05rem;
+}
+.journal-total b {
+  font-size: 1.6rem;
+}
+.journal-total span {
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #f6e3c4;
+  font-size: 0.85rem;
+}
+.journal-bar {
+  height: 12px;
+  border-radius: 999px;
+  background: #efe2d0;
+  overflow: hidden;
+}
+.journal-bar div {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #c98a5a, #e0b13c);
+  transition: width 0.8s;
+}
+.journal-next {
+  margin: 8px 0 0;
+  color: #8a6a52;
+  font-family: "Patrick Hand", cursive;
+  font-size: 1.1rem;
+}
+
+/* The filter buttons */
+.journal-filters {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.journal-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.journal-chip {
+  padding: 5px 12px;
+  border: 2px solid #e6cdb0;
+  border-radius: 999px;
+  background: #fff3e3;
+  color: #6e3b2e;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+.journal-chip:hover {
+  transform: translateY(-1px);
+  border-color: #c98a5a;
+}
+.journal-chip.picked {
+  border-color: #6e3b2e;
+  background: #6e3b2e;
+  color: #fffaf2;
+}
+.journal-showcase-help {
+  margin: 14px 0 0;
+  color: #8a6a52;
+  font-family: "Patrick Hand", cursive;
+  font-size: 1.05rem;
+}
+
+/* --- The cards --- */
+.journal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 26px 20px;
+  margin-top: 26px;
+  text-align: left;
+}
+.journal-empty {
+  grid-column: 1 / -1;
+  color: #8a6a52;
+  font-family: "Patrick Hand", cursive;
+  font-size: 1.2rem;
+  text-align: center;
+}
+.milestone {
+  position: relative;
+  display: grid;
+  grid-template-columns: 82px 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 20px 14px 14px;
+  border: 2px solid var(--r-mid);
+  border-radius: 16px;
+  background: #fffdf8;
+  box-shadow: 0 6px 16px rgba(80, 45, 25, 0.12);
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 0.2s;
+}
+.milestone:hover {
+  transform: rotate(0deg) translateY(-2px);
+}
+/* The strip of washi tape holding the card in */
+.milestone-tape {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 74px;
+  height: 20px;
+  margin-left: -37px;
+  background: color-mix(in srgb, var(--r-mid) 55%, transparent);
+  transform: rotate(-3deg);
+}
+.milestone-badge svg {
+  display: block;
+  width: 82px;
+  height: 82px;
+}
+.milestone-name {
+  margin: 0;
+  color: var(--r-dark);
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 1.05rem;
+  line-height: 1.2;
+}
+.milestone-text {
+  margin: 3px 0 6px;
+  color: #5a4a3e;
+  font-family: "Patrick Hand", cursive;
+  font-size: 1.05rem;
+  line-height: 1.2;
+}
+.milestone-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0 0 8px;
+}
+.milestone-rarity {
+  padding: 1px 8px;
+  border: 1px solid var(--r-mid);
+  border-radius: 999px;
+  background: var(--r-light);
+  color: var(--r-dark);
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.milestone-category {
+  color: #8a6a52;
+  font-size: 0.75rem;
+}
+.milestone-bar {
+  height: 7px;
+  border-radius: 999px;
+  background: #efe4d6;
+  overflow: hidden;
+}
+.milestone-bar div {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--r-mid);
+}
+.milestone-progress {
+  margin: 3px 0 0;
+  color: #8a6a52;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+.milestone-status {
+  margin: 2px 0 0;
+  color: #8a7a6c;
+  font-size: 0.8rem;
+}
+.milestone.earned .milestone-status {
+  color: var(--r-dark);
+  font-weight: 600;
+}
+/* "Pin to share card" */
+.milestone-pin {
+  margin-top: 8px;
+  padding: 3px 10px;
+  border: 1.5px dashed var(--r-mid);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--r-dark);
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.milestone-pin:hover,
+.milestone-pin.pinned {
+  border-style: solid;
+  background: var(--r-light);
+}
+/* The "New!" sticker on milestones you haven't seen yet */
+.milestone-new {
+  position: absolute;
+  top: -12px;     /* sits on the card's corner, so it never covers the name */
+  right: -8px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: #e8574a;
+  color: #ffffff;
+  font-family: "Patrick Hand", cursive;
+  font-size: 1rem;
+  transform: rotate(6deg);
+  animation: milestone-new 0.5s ease-out both;
+}
+@keyframes milestone-new {
+  from { transform: rotate(6deg) scale(0); }
+  70%  { transform: rotate(6deg) scale(1.2); }
+}
+
+/* Not earned yet: paler paper, a dashed edge and a faded badge, but the
+   words stay dark enough to read */
+.milestone.locked {
+  border-style: dashed;
+  background: #faf6f0;
+  box-shadow: 0 3px 8px rgba(80, 45, 25, 0.08);
+}
+.milestone.locked .milestone-badge {
+  filter: grayscale(0.85) opacity(0.55);
+}
+.milestone.locked .milestone-name {
+  color: #5a4a3e;
+}
+/* Secret ones you haven't found: a softly glowing purple mystery */
+.milestone.mystery .milestone-badge {
+  filter: none;
+  opacity: 0.85;
+}
+.milestone.mystery .milestone-text {
+  color: var(--r-dark);
+  font-style: italic;
+}
+
+/* Earned Legendary: warm gold paper, a double gold edge and a slow shine */
+.milestone.earned.rarity-legendary {
+  border: 3px double var(--r-dark);
+  background: linear-gradient(135deg, #fffaf0, #fff0c4);
+  overflow: hidden;
+}
+.milestone.earned.rarity-legendary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 40%, rgba(255, 255, 255, 0.55) 50%, transparent 60%);
+  transform: translateX(-100%);
+  animation: legendary-shine 7s ease-in-out infinite;
+  pointer-events: none;
+}
+.milestone.earned.rarity-legendary .milestone-tape {
+  top: 0;   /* overflow: hidden would cut it off, so tuck it inside */
+}
+@keyframes legendary-shine {
+  0%, 70% { transform: translateX(-100%); }
+  100%    { transform: translateX(100%); }
+}
+
+/* --- The pop-up notices --- */
+.milestone-toasts {
+  position: fixed;
+  z-index: 50;
+  right: 20px;
+  bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(360px, calc(100vw - 32px));
+  pointer-events: none;   /* the empty corner never blocks clicks on the page */
+}
+.milestone-toast {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 16px;
+  border: 3px solid var(--r-mid);
+  border-radius: 20px;
+  background: #fffaf2;
+  box-shadow: 0 16px 40px rgba(40, 20, 10, 0.3);
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+  animation: toast-in 0.45s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+.milestone-toast.rarity-legendary {
+  background: linear-gradient(135deg, #fffaf0, #fff0c4);
+}
+.milestone-toast.group {
+  grid-template-columns: 1fr;
+}
+.milestone-toast.leaving {
+  animation: toast-out 0.4s ease-in forwards;
+}
+.toast-badge svg {
+  display: block;
+  width: 76px;
+  height: 76px;
+  animation: badge-pop 0.7s 0.15s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.milestone-toast p {
+  margin: 0;
+}
+.toast-kicker {
+  color: var(--r-dark);
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.toast-name {
+  color: #4a3426;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.toast-rarity {
+  color: var(--r-dark);
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 0.8rem;
+}
+.toast-text {
+  margin-top: 2px !important;
+  color: #5a4a3e;
+  font-family: "Patrick Hand", cursive;
+  font-size: 1.05rem;
+  line-height: 1.2;
+}
+.toast-hint {
+  margin-top: 4px !important;
+  color: #8a6a52;
+  font-size: 0.8rem;
+}
+.toast-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 4px;
+}
+.toast-mini svg {
+  display: block;
+  width: 46px;
+  height: 46px;
+  animation: badge-pop 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.toast-mini:nth-child(2) svg { animation-delay: 0.1s; }
+.toast-mini:nth-child(3) svg { animation-delay: 0.2s; }
+.toast-mini:nth-child(4) svg { animation-delay: 0.3s; }
+.toast-mini:nth-child(5) svg { animation-delay: 0.4s; }
+.toast-more {
+  color: var(--r-dark);
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-weight: 600;
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(24px) scale(0.95); }
+}
+@keyframes toast-out {
+  to { opacity: 0; transform: translateY(16px); }
+}
+@keyframes badge-pop {
+  from { opacity: 0; transform: scale(0.2) rotate(-25deg); }
+  60%  { opacity: 1; transform: scale(1.15) rotate(6deg); }
+  to   { transform: scale(1) rotate(0deg); }
+}
+
+/* The line in the share pop-up about pinned badges */
+.share-showcase {
+  margin: 12px 0 0;
+  color: #8a6a52;
+  font-family: "Patrick Hand", cursive;
+  font-size: 1.05rem;
+}
+
+/* Phones: notices sit across the bottom, cards get a bit more compact */
+@media (max-width: 520px) {
+  .milestone-toasts {
+    right: 16px;
+    left: 16px;
+    bottom: 16px;
+    width: auto;
+  }
+  .milestone {
+    grid-template-columns: 68px 1fr;
+  }
+  .milestone-badge svg {
+    width: 68px;
+    height: 68px;
+  }
+  .study > .collection.journal {
+    padding: 22px 14px 26px;
+  }
+}
+
+/* People who prefer less motion: no wiggles, pops or shines */
+@media (prefers-reduced-motion: reduce) {
+  .journal-dot, .milestone-new, .toast-badge svg, .toast-mini svg,
+  .milestone.earned.rarity-legendary::after {
+    animation: none;
+  }
+  .milestone, .milestone:hover {
+    transform: none;
+  }
+  .milestone-toast, .milestone-toast.leaving {
+    animation: none;
+  }
+  .milestone-toast.leaving {
+    opacity: 0;
+  }
+}

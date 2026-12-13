@@ -17,6 +17,7 @@ const shareImage = document.getElementById("share-image");
 const shareDownload = document.getElementById("share-download");
 const shareNative = document.getElementById("share-native");
 const shareClose = document.getElementById("share-close");
+const shareShowcase = document.getElementById("share-showcase");   // NEW (2026-12-12)
 
 const CARD_SIZE = 1080;
 const ROOM_HEIGHT = 720;   // the room fills the top: 1080 × 720 keeps its 3:2 shape
@@ -121,6 +122,9 @@ async function makeShareCard() {
   await document.fonts.ready;
   const roomImage = await svgToImage(buildCardSVG());
   ctx.drawImage(roomImage, 0, 0, CARD_SIZE, ROOM_HEIGHT);
+  // NEW (2026-12-12): up to 3 milestone badges you pinned in the Journal (achievements.js).
+  // If you didn't pin any, nothing is drawn.
+  await drawShowcase(ctx, CARD_SIZE);
 
   // A strip in the pet's colours between the room and the stats
   const strip = ctx.createLinearGradient(0, 0, CARD_SIZE, 0);
@@ -179,8 +183,10 @@ let shareFile = null;
 // Opens the share pop-up with a fresh card
 shareButton.addEventListener("click", async function () {
   shareImage.removeAttribute("src");
+  shareShowcase.textContent = showcaseShareNote();   // NEW (2026-12-12): about pinned badges
   shareDialog.showModal();   // showModal() opens a <dialog> on top of the page
   const canvas = await makeShareCard();
+  notePictureTaken();        // NEW (2026-12-12): the card worked! (a secret milestone)
 
   // A file name like "Bean-study-pet.png"
   const fileName = data.pet.name.replace(/[^a-z0-9]+/gi, "-") + "-study-pet.png";

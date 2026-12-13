@@ -43,8 +43,9 @@ const TIMES_OF_DAY = {
 
 // Works out the time of day from the clock: dawn 5–8am, day 8am–5pm,
 // sunset 5–8pm, night the rest.
-function timeOfDay() {
-  const hour = new Date().getHours();
+// CHANGED (2026-12-12): you can pass an hour (0–23) to ask about another time;
+// without one it uses the hour right now. The Milestone Journal uses this.
+function timeOfDay(hour = new Date().getHours()) {
   if (hour >= 5 && hour < 8) return "dawn";
   if (hour >= 8 && hour < 17) return "day";
   if (hour >= 17 && hour < 20) return "sunset";

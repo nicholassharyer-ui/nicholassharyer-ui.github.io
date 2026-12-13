@@ -23,12 +23,46 @@ if (!Array.isArray(data.history)) {
 if (typeof data.currentTask !== "string") {
   data.currentTask = "";
 }
+// NEW (2026-12-12): tasksDone = how many tasks you've ticked off, ever.
+// taskSessions = focus sessions finished since you last ticked one off.
+if (typeof data.tasksDone !== "number") {
+  data.tasksDone = 0;
+}
+if (typeof data.taskSessions !== "number") {
+  data.taskSessions = 0;
+}
 
 // The task box remembers what you typed, even after a reload
 taskInput.value = data.currentTask;
 taskInput.addEventListener("input", function () {
   data.currentTask = taskInput.value;
   saveData();
+});
+
+// NEW (2026-12-12): the "✓ Done" button ticks off the task you're working on.
+// You need to finish at least one focus session on a task before you can tick it
+// off. That way each task only counts once, and you can't tick off the same
+// thing over and over (it counts for the "Getting Things Done" milestones).
+const taskDoneButton = document.getElementById("task-done");
+taskDoneButton.addEventListener("click", function () {
+  const task = data.currentTask.trim();
+  if (task === "") {
+    message.textContent = "Type what you're studying first, then tick it off when it's done.";
+    return;
+  }
+  if (data.taskSessions === 0) {
+    message.textContent = "Finish a focus session on “" + task + "” first, then tick it off!";
+    return;
+  }
+  data.tasksDone = data.tasksDone + 1;
+  data.taskSessions = 0;
+  data.currentTask = "";
+  taskInput.value = "";
+  saveData();
+  message.textContent = "✓ “" + task + "” done! That's " + data.tasksDone
+    + (data.tasksDone === 1 ? " task" : " tasks") + " ticked off.";
+  petSay("done");
+  noteTaskDone();   // achievements.js
 });
 
 // Called by rewardFocusSession (script.js) when a focus session is finished.
@@ -43,6 +77,10 @@ function recordSession(xpEarned) {
     minutes: FOCUS_MINUTES,
     xp: xpEarned,
   });
+  // NEW (2026-12-12): a session on a named task means that task can now be ticked off
+  if (data.currentTask.trim() !== "") {
+    data.taskSessions = data.taskSessions + 1;
+  }
   // Too many? Remove the oldest ones from the front of the list
   while (data.history.length > MAX_HISTORY) {
     data.history.shift();
@@ -150,6 +188,7 @@ historyButton.addEventListener("click", function () {
   historyDrawer.hidden = !historyDrawer.hidden;
   collection.hidden = true;   // only one drawer open at a time
   wardrobe.hidden = true;
+  journalDrawer.hidden = true;   // NEW (2026-12-12): the Milestone Journal
   showOpenDrawer();
   if (!historyDrawer.hidden) {
     buildHistory();

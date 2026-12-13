@@ -9,7 +9,7 @@
   <title>Pomodoro Timer | Nicholas Sharyer</title>
   <!-- "../" means "go up one folder". We reuse the main site's stylesheet
        so the colours and buttons match, then add a few timer-only styles. -->
-  <!-- NEW (2026-12-12): "?v=9" is a version number. Browsers keep saved copies of
+  <!-- NEW (2026-12-12): "?v=10" is a version number. Browsers keep saved copies of
        files; changing the number makes them download the new version right away.
        Raise it (v=2, v=3...) whenever you update the CSS or JavaScript files. -->
   <!-- NEW (2026-12-12): the rounded "Fredoka" font from Google Fonts, used for seasonal eggs.
@@ -18,8 +18,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Patrick+Hand&display=swap">
-  <link rel="stylesheet" href="../style.css?v=9">
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="../style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 
 <body>
@@ -126,10 +126,15 @@
         </div>
 
         <!-- NEW (2026-12-12): what you're working on. It's saved with each finished session. -->
-        <label class="task-box">
-          <span class="task-label">What are you studying?</span>
-          <input type="text" id="task-input" maxlength="60" placeholder="e.g. Chapter 3 notes" autocomplete="off">
-        </label>
+        <!-- CHANGED (2026-12-12): now a <div> with a "✓ Done" button beside the box.
+             Ticking off a task counts for the Milestone Journal (history.js). -->
+        <div class="task-box">
+          <label class="task-label" for="task-input">What are you studying?</label>
+          <div class="task-row">
+            <input type="text" id="task-input" maxlength="60" placeholder="e.g. Chapter 3 notes" autocomplete="off">
+            <button type="button" class="task-done" id="task-done" title="Tick off this task once you've finished a session on it">✓ Done</button>
+          </div>
+        </div>
 
         <div class="links">
           <!-- The same button switches between "Start" and "Pause" -->
@@ -147,6 +152,8 @@
           <!-- Turns pet sounds on and off. JavaScript sets the text. -->
           <!-- NEW (2026-12-12): opens your study history -->
           <button class="small-button collection-button" id="history-button">History</button>
+          <!-- NEW (2026-12-12): opens the Milestone Journal (achievements.js sets its text) -->
+          <button class="small-button collection-button" id="journal-button">Journal</button>
           <button class="small-button collection-button" id="sound-button">Sound</button>
           <!-- NEW (2026-12-12): makes a picture of your pet and stats to share (share.js) -->
           <button class="small-button collection-button" id="share-button">Share card</button>
@@ -173,6 +180,19 @@
         <div class="history-list" id="history-list"></div>
       </section>
 
+      <!-- NEW (2026-12-12): the Milestone Journal, a scrapbook of achievements
+           (achievements.js fills in the summary, the filter buttons and the cards) -->
+      <section class="collection journal" id="journal" hidden>
+        <h2 class="journal-heading">Milestone Journal</h2>
+        <div class="journal-summary" id="journal-summary"></div>
+        <div class="journal-filters">
+          <div class="journal-chips" id="journal-categories" role="group" aria-label="Show category"></div>
+          <div class="journal-chips" id="journal-status" role="group" aria-label="Show earned or not yet"></div>
+        </div>
+        <p class="journal-showcase-help" id="journal-showcase-help"></p>
+        <div class="journal-grid" id="journal-grid"></div>
+      </section>
+
       <section class="collection" id="collection" hidden>
         <h2>My collection</h2>
         <p class="picker-help" id="collection-count"></p>
@@ -187,6 +207,8 @@
     <h2 class="share-heading">Share your study pet</h2>
     <p class="share-help">Save the picture or share it, and show off your progress!</p>
     <img class="share-image" id="share-image" alt="Your pet in its study room, with your study stats">
+    <!-- NEW (2026-12-12): says which milestone badges are on the card (achievements.js) -->
+    <p class="share-showcase" id="share-showcase"></p>
     <div class="share-actions">
       <!-- "download" makes this link save the picture instead of opening it -->
       <a class="button" id="share-download" download>Download picture</a>
@@ -196,27 +218,33 @@
     </div>
   </dialog>
 
+  <!-- NEW (2026-12-12): the corner where "Milestone unlocked!" notices pop up.
+       aria-live makes screen readers read them out. -->
+  <div class="milestone-toasts" id="milestone-toasts" aria-live="polite"></div>
+
   <footer>
     <a href="../">&larr; Back to my portfolio</a>
   </footer>
 
   <!-- species.js must load first: script.js uses the SPECIES list it creates -->
-  <script src="species.js?v=9"></script>
-  <script src="sounds.js?v=9"></script>
-  <script src="traits.js?v=9"></script>
-  <script src="scenes.js?v=9"></script>
+  <script src="species.js?v=10"></script>
+  <script src="sounds.js?v=10"></script>
+  <script src="traits.js?v=10"></script>
+  <script src="scenes.js?v=10"></script>
   <!-- NEW (2026-12-12): branching evolution paths -->
-  <script src="evolution.js?v=9"></script>
+  <script src="evolution.js?v=10"></script>
   <!-- NEW (2026-12-12): accessories you earn by studying -->
-  <script src="accessories.js?v=9"></script>
+  <script src="accessories.js?v=10"></script>
   <!-- NEW (2026-12-12): speech bubbles -->
-  <script src="speech.js?v=9"></script>
+  <script src="speech.js?v=10"></script>
   <!-- NEW (2026-12-12): the cozy study room -->
-  <script src="room.js?v=9"></script>
-  <script src="script.js?v=9"></script>
+  <script src="room.js?v=10"></script>
+  <script src="script.js?v=10"></script>
   <!-- NEW (2026-12-12): the share card (uses things script.js sets up, so it loads after it) -->
-  <script src="share.js?v=9"></script>
+  <script src="share.js?v=10"></script>
   <!-- NEW (2026-12-12): task history -->
-  <script src="history.js?v=9"></script>
+  <script src="history.js?v=10"></script>
+  <!-- NEW (2026-12-12): the Milestone Journal (loads last: it uses things from all the others) -->
+  <script src="achievements.js?v=10"></script>
 </body>
 </html>
