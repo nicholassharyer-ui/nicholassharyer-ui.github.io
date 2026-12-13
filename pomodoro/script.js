@@ -866,7 +866,9 @@ function rewardFocusSession() {
 
   const newStage = getStageIndex(data.pet.xp);
   const lastStage = STAGES.length - 1;
+  let speech = "done";                         // NEW (2026-12-12): what the pet will say
   if (newStage > oldStage && oldStage === 0) {
+    speech = "hatched";
     // It hatched! Roll the dice: is it a rare shiny?
     const species = findSpecies(data.pet.species);
     // (Some traits, like Lucky Foot, make shinies more likely.)
@@ -884,9 +886,11 @@ function rewardFocusSession() {
     playSound("hatch", true);
     setTimeout(function () { playSound(species.id, true); }, 700);
   } else if (newStage > oldStage && newStage === lastStage) {
+    speech = "graduated";
     message.textContent = data.pet.name + " graduated! When you're ready, move them to your "
       + "collection and hatch a new egg.";
   } else if (newStage > oldStage) {
+    speech = "grew";
     message.textContent = data.pet.name + " grew into a " + STAGES[newStage].name + "!";
   } else {
     message.textContent = "+" + baseXP + " XP! " + data.pet.name + " is proud of you. Take a break.";
@@ -896,6 +900,7 @@ function rewardFocusSession() {
   if (oldStage < EVOLVE_STAGE && newStage >= EVOLVE_STAGE && !data.pet.form) {
     data.pet.form = choosePath(data.pet.habits);
     saveData();
+    speech = "evolved";
     const path = PATHS[data.pet.form];
     drawCurrentPet();   // CHANGED (2026-12-12): one helper draws everything
     message.textContent = path.emoji + " " + data.pet.name + " evolved down the " + path.name
@@ -924,6 +929,7 @@ function rewardFocusSession() {
   showStreak();
   updatePet();
   celebrate("idle");
+  petSay(speech, 5000);   // NEW (2026-12-12)
 }
 
 // The Rename button. prompt() shows a small box where you can type.
@@ -956,6 +962,7 @@ pet.addEventListener("mouseenter", function () {
 // happy hop (unless it's busy studying with you).
 pet.addEventListener("click", function () {
   playSound(currentSound(), true);
+  petSay("pet");   // NEW (2026-12-12)
   for (let i = 0; i < 3; i++) {
     const heart = document.createElement("span");
     heart.className = "heart";
@@ -1010,9 +1017,17 @@ function updateScreen() {
 // Runs a few times a second while the timer is going.
 // Browsers slow down timers in background tabs, so instead of counting
 // "one less second" each time, we check the real clock: how long until endTime?
+let saidHalfway = false;   // NEW (2026-12-12): has the pet cheered at halfway yet this session?
+
 function tick() {
   const msLeft = endTime - Date.now();          // Date.now() = current time in ms
   secondsLeft = Math.max(0, Math.ceil(msLeft / 1000));
+
+  // NEW (2026-12-12): one cheer at the halfway point of a focus session
+  if (isFocus && !saidHalfway && secondsLeft > 0 && secondsLeft <= FOCUS_MINUTES * 30) {
+    saidHalfway = true;
+    petSay("halfway");
+  }
 
   if (secondsLeft === 0) {
     finishPeriod();
@@ -1026,6 +1041,7 @@ function finishPeriod() {
     rewardFocusSession();
   } else {
     message.textContent = "Break's over. Back to focus!";
+    petSay("breakOver");   // NEW (2026-12-12)
     pet.dataset.state = "focus";
   }
   isFocus = !isFocus;   // "!" flips true to false and false to true
@@ -1043,6 +1059,11 @@ startButton.addEventListener("click", function () {
     pet.dataset.state = isFocus ? "focus" : "idle";
     if (isFocus) {
       message.textContent = data.pet.name + " is studying with you.";
+      // NEW (2026-12-12): a pep talk, but only at the very start (not after a pause)
+      if (secondsLeft === FOCUS_MINUTES * 60) {
+        petSay("start");
+        saidHalfway = false;
+      }
     }
   } else {
     stopTimer();
@@ -1071,6 +1092,8 @@ resetButton.addEventListener("click", function () {
     // Show a sad face for a few seconds. No XP for unfinished sessions!
     message.textContent = data.pet.name + " is a little disappointed. Only finished sessions earn XP.";
     moodOverride = "sad";
+    updatePet();          // NEW (2026-12-12): show the sad face before it speaks
+    petSay("quit");       // NEW (2026-12-12)
     setTimeout(function () {
       moodOverride = null;
       updatePet();
@@ -1109,4 +1132,5 @@ if (data.pet === null || findSpecies(data.pet.species) === undefined) {
   } else {
     message.textContent = "Finish a " + FOCUS_MINUTES + " minute focus session to hatch your egg.";
   }
+  setTimeout(greet, 700);   // NEW (2026-12-12): say hello once the page has settled
 }

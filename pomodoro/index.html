@@ -9,16 +9,17 @@
   <title>Pomodoro Timer | Nicholas Sharyer</title>
   <!-- "../" means "go up one folder". We reuse the main site's stylesheet
        so the colours and buttons match, then add a few timer-only styles. -->
-  <!-- NEW (2026-12-12): "?v=4" is a version number. Browsers keep saved copies of
+  <!-- NEW (2026-12-12): "?v=5" is a version number. Browsers keep saved copies of
        files; changing the number makes them download the new version right away.
        Raise it (v=2, v=3...) whenever you update the CSS or JavaScript files. -->
   <!-- NEW (2026-12-12): the rounded "Fredoka" font from Google Fonts, used for seasonal eggs.
+       CHANGED (2026-12-12): also loads "Patrick Hand", a handwritten font for speech bubbles.
        "preconnect" starts connecting to Google's font servers early, so it loads faster. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="../style.css?v=4">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Patrick+Hand&display=swap">
+  <link rel="stylesheet" href="../style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 
 <body>
@@ -54,6 +55,10 @@
       <div class="pet-area" id="pet-area">
         <!-- The daily streak. JavaScript fills it in (showStreak in script.js). -->
         <p class="streak" id="streak"></p>
+
+        <!-- NEW (2026-12-12): the pet's speech bubble (speech.js fills it in and places it).
+             aria-live makes screen readers read out what the pet says. -->
+        <p class="speech" id="speech" aria-live="polite" hidden></p>
 
         <!--
           The pet is drawn with SVG, a way to draw shapes with code.
@@ -132,14 +137,16 @@
   </footer>
 
   <!-- species.js must load first: script.js uses the SPECIES list it creates -->
-  <script src="species.js?v=4"></script>
-  <script src="sounds.js?v=4"></script>
-  <script src="traits.js?v=4"></script>
-  <script src="scenes.js?v=4"></script>
+  <script src="species.js?v=5"></script>
+  <script src="sounds.js?v=5"></script>
+  <script src="traits.js?v=5"></script>
+  <script src="scenes.js?v=5"></script>
   <!-- NEW (2026-12-12): branching evolution paths -->
-  <script src="evolution.js?v=4"></script>
+  <script src="evolution.js?v=5"></script>
   <!-- NEW (2026-12-12): accessories you earn by studying -->
-  <script src="accessories.js?v=4"></script>
-  <script src="script.js?v=4"></script>
+  <script src="accessories.js?v=5"></script>
+  <!-- NEW (2026-12-12): speech bubbles -->
+  <script src="speech.js?v=5"></script>
+  <script src="script.js?v=5"></script>
 </body>
 </html>

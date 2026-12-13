@@ -847,3 +847,55 @@ footer a {
   color: #c2407a;
   font-weight: 700;
 }
+
+/* ===== NEW (2026-12-12): Speech bubbles ===== */
+/* Speech gets a handwritten font ("Patrick Hand") so it feels like the pet is
+   talking, and the bubble is tinted in the pet's own trait colours (--c1, --c2). */
+.speech {
+  position: absolute;             /* placed over the pet by speech.js */
+  z-index: 5;
+  width: max-content;             /* as wide as the words need... */
+  max-width: 260px;               /* ...up to a limit, then wrap */
+  margin: 0;
+  padding: 8px 14px;
+  border: 2.5px solid var(--c2);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--c2) 8%, #fffdf8);
+  color: var(--c1);
+  font-family: "Patrick Hand", "Comic Sans MS", cursive;
+  font-size: 1.1rem;
+  line-height: 1.25;
+  text-align: center;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--c1) 22%, transparent);
+  transform: translate(-50%, calc(-100% - 12px));   /* sit just above the point we place it at */
+  pointer-events: none;           /* clicks go through it to the pet */
+}
+
+/* The little tail pointing down at the pet: a rotated square, half hidden */
+.speech::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  width: 12px;
+  height: 12px;
+  border-right: 2.5px solid var(--c2);
+  border-bottom: 2.5px solid var(--c2);
+  background: color-mix(in srgb, var(--c2) 8%, #fffdf8);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+/* Pops in with a little bounce */
+.speech.pop {
+  animation: speech-pop 0.35s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+@keyframes speech-pop {
+  from { transform: translate(-50%, calc(-100% - 12px)) scale(0.5); opacity: 0; }
+  to   { transform: translate(-50%, calc(-100% - 12px)) scale(1);   opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .speech.pop {
+    animation: none;
+  }
+}
