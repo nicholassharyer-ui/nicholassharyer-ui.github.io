@@ -1,0 +1,112 @@
+/*
+  CSS = "Cascading Style Sheets". It controls how the page LOOKS.
+  Each block has the form:   selector { property: value; }
+  The selector picks WHICH elements to style. The properties say HOW to style them.
+*/
+
+/* Variables: we define our warm colours once here and reuse them below.
+   To change the colour scheme, you only need to edit these lines. */
+:root {
+  --bg-top: #fff4e6;      /* soft cream */
+  --bg-bottom: #ffd8b5;   /* light peach */
+  --card: #fffaf4;        /* off-white card */
+  --text: #3d2a1e;        /* dark warm brown */
+  --muted: #7a5a45;       /* lighter brown for secondary text */
+  --accent: #e0662f;      /* burnt orange */
+  --accent-dark: #b84a1b; /* darker orange for hover */
+}
+
+/* Makes sizes easier to reason about: padding no longer adds to an element's width */
+* {
+  box-sizing: border-box;
+}
+
+/* The whole page */
+body {
+  margin: 0;
+  min-height: 100vh;                 /* at least the full screen height */
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: linear-gradient(160deg, var(--bg-top), var(--bg-bottom));
+
+  /* Flexbox: an easy way to centre things */
+  display: flex;
+  flex-direction: column;            /* stack the card and footer vertically */
+  align-items: center;               /* centre horizontally */
+  justify-content: center;           /* centre vertically */
+  padding: 24px;
+}
+
+/* The white box in the middle. ".card" means "anything with class='card'" */
+.card {
+  background: var(--card);
+  max-width: 560px;
+  width: 100%;
+  padding: 48px 40px;
+  border-radius: 20px;               /* rounded corners */
+  box-shadow: 0 12px 40px rgba(122, 60, 20, 0.15);
+  text-align: center;
+}
+
+h1 {
+  margin: 0;
+  font-size: 2.5rem;                 /* rem = relative to the browser's default text size */
+}
+
+.tagline {
+  margin: 8px 0 24px;
+  color: var(--accent);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+}
+
+.intro {
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: 1.05rem;
+  margin: 0 0 32px;
+}
+
+/* Puts the two buttons side by side with a gap between them */
+.links {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;                   /* on narrow screens, wrap onto a new line */
+}
+
+/* Shared style for the GitHub link AND the Discord button */
+.button {
+  display: inline-block;
+  padding: 12px 28px;
+  border: none;
+  border-radius: 999px;              /* a huge radius makes a "pill" shape */
+  background: var(--accent);
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;             /* removes the underline from the link */
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;   /* animate the hover change */
+}
+
+/* ":hover" applies only while the mouse is over the button */
+.button:hover {
+  background: var(--accent-dark);
+  transform: translateY(-2px);       /* lift it up slightly */
+}
+
+.message {
+  min-height: 1.5em;                 /* keeps space reserved so the page doesn't jump */
+  margin: 16px 0 0;
+  color: var(--accent-dark);
+  font-size: 0.9rem;
+}
+
+footer {
+  margin-top: 24px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}

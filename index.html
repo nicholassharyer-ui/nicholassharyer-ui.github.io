@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<!-- This line tells the browser "this is a modern HTML page". -->
+<html lang="en">
+
+<!-- The <head> holds information ABOUT the page. None of it shows up on the page itself. -->
+<head>
+  <meta charset="UTF-8">
+  <!-- Makes the page scale properly on phones -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- The text shown in the browser tab -->
+  <title>Nicholas Sharyer | Portfolio</title>
+  <!-- Connects our stylesheet (the "look" of the page) -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<!-- The <body> holds everything you actually SEE on the page. -->
+<body>
+  <main class="card">
+    <!-- <h1> is the biggest, most important heading. Use only one per page. -->
+    <h1>Nicholas Sharyer</h1>
+    <p class="tagline">Computer Science Student</p>
+
+    <!-- <p> means "paragraph" -->
+    <p class="intro">
+      I'm a computer science student learning Java and web development.
+      I love building side projects to grow my skills and learn as much as
+      I can, as efficiently as I can.
+    </p>
+
+    <!-- A group of links. <a> means "anchor", which is HTML's word for a link. -->
+    <div class="links">
+      <!-- href = where the link goes. target="_blank" opens it in a new tab. -->
+      <a class="button" href="https://github.com/nicholassharyer" target="_blank" rel="noopener">
+        GitHub
+      </a>
+
+      <!-- This is a <button>, not a link. JavaScript (script.js) makes it copy your Discord name. -->
+      <button class="button" id="discord-button" data-username="lycanspan">
+        Discord
+      </button>
+    </div>
+
+    <!-- An empty spot where JavaScript will show a short message such as "Copied!" -->
+    <p class="message" id="message"></p>
+  </main>
+
+  <footer>
+    <!-- JavaScript will fill in the current year here -->
+    &copy; <span id="year"></span> Nicholas Sharyer
+  </footer>
+
+  <!-- Loads our JavaScript last, after the page content exists -->
+  <script src="script.js"></script>
+</body>
+</html>
