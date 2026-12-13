@@ -1,0 +1,529 @@
+/*
+  NEW (2026-12-12): The home page's own stylesheet.
+  (style.css is still used by the Pomodoro app, so the home page has its own.)
+
+  The look: calm and professional. A warm off-white page, a serif for headings
+  (Fraunces), a clean sans-serif for reading (Inter), and one terracotta accent.
+  Each project card gets its own font, background and border from its type:
+  see "Project types" near the bottom.
+*/
+
+:root {
+  --page: #faf7f2;        /* warm off-white */
+  --surface: #ffffff;
+  --ink: #1f1b16;         /* near-black for headings */
+  --text: #3a342d;        /* body text */
+  --muted: #6b6258;       /* secondary text */
+  --line: #e8e1d6;        /* thin dividing lines */
+  --accent: #b5452a;      /* terracotta */
+  --accent-dark: #8f3420;
+  --radius: 18px;
+  --serif: "Fraunces", Georgia, serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Smooth scrolling when you click a menu link */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 1.0625rem;              /* 17px: comfortable for reading */
+  line-height: 1.65;
+}
+
+a {
+  color: inherit;
+}
+
+/* Everything sits in a centred column, at most 1080px wide */
+.nav,
+main,
+.site-footer {
+  width: min(1080px, 100% - 48px);
+  margin-inline: auto;
+}
+
+/* ===== Top menu ===== */
+/* "sticky" keeps it at the top of the screen while you scroll */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: color-mix(in srgb, var(--page) 85%, transparent);
+  backdrop-filter: blur(10px);       /* blurs the page behind the menu */
+  border-bottom: 1px solid var(--line);
+}
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;                         /* always a gap between the name and the links */
+  height: 64px;
+}
+.wordmark {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.15rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+.nav-links {
+  display: flex;
+  gap: 28px;
+}
+.nav-links a {
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.nav-links a:hover {
+  color: var(--accent);
+}
+
+/* ===== Shared text styles ===== */
+
+/* The small label above each heading, e.g. "PROJECTS" */
+.eyebrow {
+  margin: 0 0 10px;
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+h1, h2, h3 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-weight: 600;
+  line-height: 1.15;
+}
+h1 {
+  font-size: clamp(2.4rem, 5.5vw, 3.8rem);   /* grows with the screen, within limits */
+  letter-spacing: -0.015em;
+}
+h2 {
+  font-size: clamp(1.8rem, 3.5vw, 2.4rem);
+  letter-spacing: -0.01em;
+}
+h3 {
+  font-size: 1.25rem;
+}
+
+/* ===== Buttons ===== */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+.btn {
+  display: inline-block;
+  padding: 12px 24px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.97rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
+}
+.btn:hover {
+  transform: translateY(-2px);
+}
+.btn-primary {
+  background: var(--ink);
+  color: var(--page);
+}
+.btn-primary:hover {
+  background: var(--accent);
+}
+.btn-ghost {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink);
+}
+.btn-ghost:hover {
+  border-color: var(--ink);
+}
+
+/* ===== The intro ===== */
+.hero {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 56px;
+  align-items: center;
+  padding: 96px 0 88px;
+}
+.lead {
+  max-width: 34em;                   /* short lines are easier to read */
+  margin: 24px 0 0;
+  color: var(--muted);
+  font-size: 1.2rem;
+}
+
+/* The "Right now" card */
+.now-card {
+  padding: 28px 30px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(31, 27, 22, 0.04), 0 12px 32px rgba(31, 27, 22, 0.06);
+}
+.now-title {
+  margin: 0 0 16px;
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+/* The "Right now" list: label on the left, answer on the right */
+.now-card dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px 20px;
+  margin: 0;
+}
+.now-card dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+  padding-top: 2px;
+}
+.now-card dd {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* ===== Sections ===== */
+.section {
+  padding: 88px 0;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 40px;           /* when a menu link jumps here, stop below the sticky menu */
+}
+.section-head {
+  max-width: 40em;
+  margin-bottom: 44px;
+}
+.section-intro {
+  margin: 14px 0 0;
+  color: var(--muted);
+}
+
+/* ===== About ===== */
+.about-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 56px;
+}
+.about-text p {
+  max-width: 36em;
+  margin: 0 0 18px;
+}
+.skills h3 {
+  margin-bottom: 14px;
+}
+.skill-label {
+  margin: 16px 0 8px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+/* Little rounded labels, e.g. "Java" */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chips li {
+  padding: 5px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+/* ===== Projects ===== */
+.project-list {
+  display: grid;
+  gap: 28px;
+}
+
+/* Every project card shares this layout. The colours and fonts come from
+   variables, and each project type (below) fills in its own values. */
+.project {
+  --card-bg: var(--surface);
+  --card-border: var(--line);
+  --card-ink: var(--ink);
+  --card-text: var(--text);
+  --card-muted: var(--muted);
+  --card-accent: var(--accent);
+  --card-font: var(--serif);
+  --card-chip-bg: transparent;
+  --card-btn-text: white;            /* text on the card's main button */
+
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 36px;
+  align-items: center;
+  padding: 28px;
+  border: 2px solid var(--card-border);
+  border-radius: 24px;
+  background: var(--card-bg);
+  color: var(--card-text);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+.project:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px rgba(31, 27, 22, 0.1);
+}
+.project-preview {
+  display: block;
+  overflow: hidden;
+  border-radius: 16px;
+  line-height: 0;                    /* removes a thin gap under the drawing */
+}
+.project-preview svg {
+  width: 100%;
+  height: auto;
+  transition: transform 0.4s;
+}
+.project:hover .project-preview svg {
+  transform: scale(1.04);
+}
+.project-type {
+  margin: 0 0 8px;
+  color: var(--card-accent);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.project h3 {
+  color: var(--card-ink);
+  font-family: var(--card-font);
+  font-size: 1.7rem;
+}
+.project h3 a {
+  text-decoration: none;
+}
+.project-desc {
+  margin: 12px 0 0;
+}
+.project-points {
+  margin: 16px 0 0;
+  padding-left: 1.1em;
+  color: var(--card-muted);
+  font-size: 0.95rem;
+}
+.project-points li {
+  margin-bottom: 4px;
+}
+.project-points li::marker {
+  color: var(--card-accent);
+}
+.tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tech li {
+  padding: 3px 11px;
+  border: 1px solid color-mix(in srgb, var(--card-accent) 35%, transparent);
+  border-radius: 999px;
+  background: var(--card-chip-bg);
+  color: var(--card-accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  margin-top: 24px;
+}
+.project-btn {
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: var(--card-accent);
+  color: var(--card-btn-text);
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: filter 0.2s;
+}
+.project-btn:hover {
+  filter: brightness(1.1);
+}
+.project-link {
+  color: var(--card-ink);
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-underline-offset: 4px;
+}
+
+/* The "next project" placeholder: plain, with a dashed border */
+.project-next {
+  display: block;
+  border-style: dashed;
+  background: transparent;
+  text-align: center;
+  padding: 36px 28px;
+}
+.project-next:hover {
+  transform: none;
+  box-shadow: none;
+}
+.project-next .project-type {
+  color: var(--muted);
+}
+.project-next h3 {
+  font-size: 1.3rem;
+}
+.project-next .project-desc {
+  color: var(--muted);
+}
+
+/* ===== Project types =====
+   Each type sets the card's font, background, border and accent colour.
+   Use one with data-type="..." on the <article class="project"> in index.html. */
+
+/* Cozy apps (like the Pomodoro): rounded Fredoka, warm cream, soft orange border */
+.project[data-type="app"] {
+  --card-bg: linear-gradient(150deg, #fff8ee, #ffe9d4);
+  --card-border: #efc4a2;
+  --card-ink: #4a3426;
+  --card-text: #5a4232;
+  --card-muted: #7a5e4a;
+  --card-accent: #c8643b;
+  --card-font: "Fredoka", var(--sans);
+  --card-chip-bg: #fff3e3;
+}
+
+/* Games: a pixel font, a night-purple background and a glowing border */
+.project[data-type="game"] {
+  --card-bg: linear-gradient(150deg, #1d1838, #2b2152);
+  --card-border: #8b5cf6;
+  --card-ink: #f3ecff;
+  --card-text: #d9cff5;
+  --card-muted: #b3a6dd;
+  --card-accent: #a78bfa;
+  --card-font: "Press Start 2P", monospace;
+  --card-chip-bg: rgba(167, 139, 250, 0.12);
+  box-shadow: 0 0 0 1px #8b5cf6, 0 0 24px rgba(139, 92, 246, 0.35);
+}
+.project[data-type="game"] h3 {
+  font-size: 1.1rem;                 /* pixel fonts look big, so a little smaller */
+  line-height: 1.5;
+}
+
+/* Java / code projects: a code font, a dark terminal background, a green border */
+.project[data-type="java"] {
+  --card-bg: #0f172a;
+  --card-border: #22c55e;
+  --card-ink: #e2fbe9;
+  --card-text: #c7d2e0;
+  --card-muted: #94a3b8;
+  --card-accent: #4ade80;
+  --card-font: "JetBrains Mono", monospace;
+  --card-chip-bg: rgba(74, 222, 128, 0.1);
+  --card-btn-text: #0f172a;          /* dark text reads better on bright green */
+}
+
+/* Websites and design: an elegant serif, paper white, a fine ink border */
+.project[data-type="web"] {
+  --card-bg: #fffdf9;
+  --card-border: #1f1b16;
+  --card-accent: #1f1b16;
+  --card-font: var(--serif);
+}
+
+/* ===== Contact ===== */
+.contact .actions {
+  margin-top: 0;
+}
+.message {
+  min-height: 1.6em;
+  margin: 16px 0 0;
+  color: var(--accent);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+/* ===== Footer ===== */
+.site-footer {
+  padding: 32px 0 48px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.site-footer p {
+  margin: 0;
+}
+
+/* ===== Smaller screens: stack the columns ===== */
+@media (max-width: 860px) {
+  .hero,
+  .about-grid,
+  .project {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .hero {
+    padding: 64px 0;
+  }
+  .section {
+    padding: 64px 0;
+  }
+}
+@media (max-width: 520px) {
+  .nav-links {
+    gap: 14px;
+  }
+  .nav-links a {
+    font-size: 0.85rem;
+  }
+  .wordmark {
+    font-size: 1rem;
+  }
+  .project {
+    padding: 20px;
+  }
+}
+
+/* People who prefer less motion: no lifting or zooming */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .btn:hover,
+  .project:hover,
+  .project:hover .project-preview svg {
+    transform: none;
+  }
+}

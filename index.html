@@ -9,62 +9,219 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- The text shown in the browser tab -->
   <title>Nicholas Sharyer | Portfolio</title>
-  <!-- Connects our stylesheet (the "look" of the page) -->
-  <!-- NEW (2026-12-12): "?v=1" is a version number so browsers load new versions
-       right away. Raise it (v=2, v=3...) whenever you change style.css or script.js. -->
-  <link rel="stylesheet" href="style.css?v=1">
+  <!-- NEW (2026-12-12): a short description that search engines and link previews show -->
+  <meta name="description" content="Nicholas Sharyer, computer science student learning Java and web development. Projects and contact.">
+
+  <!-- NEW (2026-12-12): fonts from Google Fonts.
+         Inter      = clean text font for reading
+         Fraunces   = elegant serif for headings
+         and one font per project type (see "Project types" in home.css):
+         Fredoka (cozy apps), Press Start 2P (games), JetBrains Mono (Java / code) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=Fredoka:wght@500;600&family=JetBrains+Mono:wght@500&family=Press+Start+2P&display=swap">
+
+  <!-- CHANGED (2026-12-12): the home page now has its own stylesheet, home.css.
+       (style.css stays as it was, because the Pomodoro app still uses it.)
+       "?v=2" is a version number so browsers load new versions right away. -->
+  <link rel="stylesheet" href="home.css?v=2">
 </head>
 
 <!-- The <body> holds everything you actually SEE on the page. -->
 <body>
-  <main class="card">
-    <!-- <h1> is the biggest, most important heading. Use only one per page. -->
-    <h1>Nicholas Sharyer</h1>
-    <p class="tagline">Computer Science Student</p>
+  <!-- CHANGED (2026-12-12): the whole page was rebuilt into clear sections:
+       a top menu, an intro ("hero"), About, Projects and Contact. -->
 
-    <!-- <p> means "paragraph" -->
-    <p class="intro">
-      I'm a computer science student learning Java and web development.
-      I love building side projects to grow my skills and learn as much as
-      I can, as efficiently as I can.
-    </p>
+  <!-- ===== The top menu =====
+       The links jump to sections further down the page: href="#about" goes to
+       the element with id="about". -->
+  <header class="site-header">
+    <nav class="nav">
+      <a class="wordmark" href="#top">Nicholas Sharyer</a>
+      <div class="nav-links">
+        <a href="#about">About</a>
+        <a href="#projects">Projects</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </nav>
+  </header>
 
-    <!-- A group of links. <a> means "anchor", which is HTML's word for a link. -->
-    <div class="links">
-      <!-- href = where the link goes. target="_blank" opens it in a new tab. -->
-      <a class="button" href="https://github.com/nicholassharyer-ui" target="_blank" rel="noopener">
-        GitHub
-      </a>
+  <main id="top">
+    <!-- ===== The intro ===== -->
+    <section class="hero">
+      <div class="hero-text">
+        <p class="eyebrow">Computer Science Student</p>
+        <!-- <h1> is the biggest, most important heading. Use only one per page. -->
+        <h1>Hi, I'm Nicholas.<br>I learn by building.</h1>
+        <p class="lead">
+          I'm a computer science student learning Java and web development.
+          I build side projects to grow my skills and learn as much as I can,
+          as efficiently as I can.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#projects">See my projects</a>
+          <!-- target="_blank" opens the link in a new tab -->
+          <a class="btn btn-ghost" href="https://github.com/nicholassharyer-ui" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </div>
 
-      <!-- This is a <button>, not a link. JavaScript (script.js) makes it copy your Discord name. -->
-      <button class="button" id="discord-button" data-username="lycanspan">
-        Discord
-      </button>
-    </div>
+      <!-- A small "right now" card beside the intro -->
+      <aside class="now-card" aria-label="What I'm doing now">
+        <p class="now-title">Right now</p>
+        <dl>
+          <!-- <dl> is a "description list": pairs of a term (<dt>) and its description (<dd>) -->
+          <dt>Studying</dt>
+          <dd>Computer Science</dd>
+          <dt>Learning</dt>
+          <dd>Java and web development</dd>
+          <dt>Building</dt>
+          <dd>A study-pet Pomodoro app</dd>
+        </dl>
+      </aside>
+    </section>
 
-    <!-- An empty spot where JavaScript will show a short message such as "Copied!" -->
-    <p class="message" id="message"></p>
+    <!-- ===== About ===== -->
+    <section class="section" id="about">
+      <div class="section-head">
+        <p class="eyebrow">About</p>
+        <h2>A bit about me</h2>
+      </div>
+      <div class="about-grid">
+        <div class="about-text">
+          <p>
+            I started with Java and branched out into the web, where I can turn
+            an idea into something people can actually click on.
+          </p>
+          <p>
+            My favourite way to learn is to pick a project slightly bigger than
+            what I already know, then work through it piece by piece. Every
+            project on this page was built that way.
+          </p>
+        </div>
+        <div class="skills">
+          <h3>Skills and tools</h3>
+          <p class="skill-label">Languages</p>
+          <ul class="chips">
+            <li>Java</li>
+            <li>JavaScript</li>
+            <li>HTML</li>
+            <li>CSS</li>
+          </ul>
+          <p class="skill-label">Tools</p>
+          <ul class="chips">
+            <li>Git</li>
+            <li>GitHub</li>
+            <li>GitHub Pages</li>
+          </ul>
+        </div>
+      </div>
+    </section>
 
-    <!-- A list of my projects. To add a new one, copy one <li> block and change it. -->
-    <section class="projects">
-      <h2>Projects</h2>
-      <!-- <ul> is an "unordered list"; each <li> is one item in it -->
-      <ul>
-        <li>
-          <!-- "pomodoro/" points to the pomodoro folder on this same site -->
-          <a href="pomodoro/">Pomodoro Timer</a>
-          <span>A 25-minute focus timer with breaks, built with HTML, CSS and JavaScript.</span>
-        </li>
-      </ul>
+    <!-- ===== Projects =====
+         NEW (2026-12-12): every project card has a data-type. Its font, background
+         and border come from that type (see "Project types" in home.css):
+           data-type="app"   cozy apps        (Fredoka, warm cream, soft orange border)
+           data-type="game"  games            (pixel font, night purple, glowing border)
+           data-type="java"  Java / code      (code font, dark terminal, green border)
+           data-type="web"   websites/design  (serif, paper white, fine ink border)
+         To add a project: copy one <article class="project"> block and change it. -->
+    <section class="section" id="projects">
+      <div class="section-head">
+        <p class="eyebrow">Projects</p>
+        <h2>Things I've built</h2>
+        <p class="section-intro">Each card is styled to match the kind of project it is.</p>
+      </div>
+
+      <div class="project-list">
+        <article class="project" data-type="app">
+          <!-- A small drawing of the app: the pet at its desk by the window -->
+          <a class="project-preview" href="pomodoro/" aria-label="Open the Study Pet Pomodoro app">
+            <svg viewBox="0 0 300 200" aria-hidden="true">
+              <rect width="300" height="200" fill="#f6e3cc" />
+              <rect x="95" y="22" width="110" height="100" rx="8" fill="#a8744f" />
+              <rect x="103" y="30" width="94" height="84" rx="3" fill="#24306a" />
+              <circle cx="170" cy="56" r="10" fill="#f4f1dc" />
+              <circle cx="122" cy="48" r="1.6" fill="#fff7d6" /><circle cx="140" cy="76" r="1.4" fill="#fff7d6" /><circle cx="186" cy="88" r="1.4" fill="#fff7d6" />
+              <rect x="147" y="30" width="6" height="84" fill="#a8744f" />
+              <rect x="103" y="69" width="94" height="6" fill="#a8744f" />
+              <path d="M0 8 Q37 30 75 8 Q112 30 150 8 Q187 30 225 8 Q262 30 300 8" fill="none" stroke="#5a6b4a" stroke-width="1.2" />
+              <g fill="#ffd36b"><circle cx="20" cy="16" r="3" /><circle cx="95" cy="16" r="3" /><circle cx="170" cy="16" r="3" /><circle cx="245" cy="16" r="3" /></g>
+              <g fill="#ff8fa3"><circle cx="55" cy="18" r="3" /><circle cx="130" cy="18" r="3" /><circle cx="205" cy="18" r="3" /><circle cx="280" cy="16" r="3" /></g>
+              <rect y="146" width="300" height="54" fill="#96603a" />
+              <rect y="140" width="300" height="10" fill="#c48a5c" />
+              <ellipse cx="150" cy="142" rx="34" ry="4" fill="#5e3920" opacity="0.25" />
+              <ellipse cx="150" cy="114" rx="34" ry="30" fill="#e0782f" stroke="#a8501a" stroke-width="2.5" />
+              <path d="M124 92 L128 72 L142 86 Z M176 92 L172 72 L158 86 Z" fill="#e0782f" stroke="#a8501a" stroke-width="2.5" stroke-linejoin="round" />
+              <ellipse cx="150" cy="124" rx="20" ry="15" fill="#fff4e8" />
+              <circle cx="139" cy="108" r="4" fill="#3d2a1e" /><circle cx="161" cy="108" r="4" fill="#3d2a1e" />
+              <circle cx="130" cy="118" r="4" fill="#ff9aa8" opacity="0.6" /><circle cx="170" cy="118" r="4" fill="#ff9aa8" opacity="0.6" />
+              <path d="M60 140 L72 100 L96 84" fill="none" stroke="#3f8f86" stroke-width="5" stroke-linecap="round" />
+              <path d="M88 74 L114 84 L106 100 L82 92 Z" fill="#4fa39a" />
+              <rect x="222" y="118" width="22" height="22" rx="5" fill="#f6f1e7" stroke="#b8a690" stroke-width="2" />
+            </svg>
+          </a>
+
+          <div class="project-body">
+            <p class="project-type">Productivity app</p>
+            <h3><a href="pomodoro/">Study Pet Pomodoro</a></h3>
+            <p class="project-desc">
+              A focus timer where every finished session helps a pet grow. Hatch one of
+              28 creatures, keep a daily streak, evolve your pet along one of four paths
+              and dress it up with accessories you earn, all in a cozy study room that
+              follows the real time of day.
+            </p>
+            <ul class="project-points">
+              <li>Pets, scenes and sounds are all drawn and generated with code</li>
+              <li>Progress is saved in the browser, so it works without an account</li>
+              <li>Works on phones and desktops</li>
+            </ul>
+            <ul class="tech" aria-label="Built with">
+              <li>HTML</li>
+              <li>CSS</li>
+              <li>JavaScript</li>
+            </ul>
+            <div class="project-links">
+              <a class="project-btn" href="pomodoro/">Open the app &rarr;</a>
+              <a class="project-link" href="https://github.com/nicholassharyer-ui/nicholassharyer-ui.github.io/tree/main/pomodoro" target="_blank" rel="noopener">View the code</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- A placeholder for whatever comes next -->
+        <article class="project project-next">
+          <p class="project-type">Up next</p>
+          <h3>Next project in progress</h3>
+          <p class="project-desc">New projects land here as I build them.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===== Contact ===== -->
+    <section class="section contact" id="contact">
+      <div class="section-head">
+        <p class="eyebrow">Contact</p>
+        <h2>Get in touch</h2>
+        <p class="section-intro">
+          The quickest way to reach me is Discord. You can also find all my code on GitHub.
+        </p>
+      </div>
+      <div class="actions">
+        <!-- This is a <button>, not a link. JavaScript (script.js) makes it copy my Discord name. -->
+        <button class="btn btn-primary" id="discord-button" data-username="lycanspan">Copy my Discord</button>
+        <a class="btn btn-ghost" href="https://github.com/nicholassharyer-ui" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <!-- An empty spot where JavaScript shows a short message such as "Copied!".
+           aria-live makes screen readers announce it. -->
+      <p class="message" id="message" aria-live="polite"></p>
     </section>
   </main>
 
-  <footer>
-    <!-- JavaScript will fill in the current year here -->
-    &copy; <span id="year"></span> Nicholas Sharyer
+  <footer class="site-footer">
+    <!-- JavaScript fills in the current year here -->
+    <p>&copy; <span id="year"></span> Nicholas Sharyer · Built with HTML, CSS and JavaScript</p>
   </footer>
 
   <!-- Loads our JavaScript last, after the page content exists -->
-  <script src="script.js?v=1"></script>
+  <script src="script.js?v=2"></script>
 </body>
 </html>
