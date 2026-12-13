@@ -94,6 +94,11 @@ const collection = document.getElementById("collection");
 const collectionButton = document.getElementById("collection-button");
 const collectionGrid = document.getElementById("collection-grid");
 const collectionCount = document.getElementById("collection-count");
+// NEW (2026-12-12): the Wardrobe
+const wardrobe = document.getElementById("wardrobe");
+const wardrobeButton = document.getElementById("wardrobe-button");
+const wardrobeGrid = document.getElementById("wardrobe-grid");
+const wardrobeCount = document.getElementById("wardrobe-count");
 
 const timeText = document.getElementById("time");
 const modeText = document.getElementById("mode");
@@ -247,7 +252,8 @@ function shinyColorChange(species) {
 // shown in the egg picker when you hover over a pet.
 // CHANGED (2026-12-12): added "form", the evolution path (e.g. "dusk"), drawn
 // as an aura behind the pet and a charm floating beside it. null = no path yet.
-function buildPetSVG(species, shiny = false, withScene = false, form = null) {
+// CHANGED (2026-12-12): added "outfit", the accessories it's wearing ({ head, face, neck })
+function buildPetSVG(species, shiny = false, withScene = false, form = null, outfit = null) {
   // NEW (2026-12-12): the path's art, or nothing
   const formAura = form ? `<g class="form-aura">${PATH_ART[form].aura}</g>` : "";
   const formCharm = form ? `<g class="form-charm">${PATH_ART[form].charm}</g>` : "";
@@ -361,14 +367,16 @@ function buildPetSVG(species, shiny = false, withScene = false, form = null) {
           <line x1="100" y1="146" x2="100" y2="182" stroke="ink-color" stroke-width="3" />
         </g>
 
-        <g class="cap">
+        <!-- CHANGED (2026-12-12): a hat accessory replaces the graduation cap -->
+        <g class="cap">${outfit && outfit.head ? "" : `
           <polygon points="56,70 100,50 144,70 100,90" fill="#3d2a1e" stroke="ink" />
           <rect x="84" y="76" width="32" height="14" fill="#3d2a1e" />
           <line x1="140" y1="70" x2="146" y2="94" stroke="#f2c14e" stroke-width="3" stroke-linecap="round" />
-          <circle cx="146" cy="96" r="3.5" fill="#f2c14e" />
+          <circle cx="146" cy="96" r="3.5" fill="#f2c14e" />`}
         </g>
 
         <g class="top">${species.top || ""}</g>
+        <g class="outfit">${buildOutfit(outfit, species)}</g>  <!-- NEW (2026-12-12): accessories -->
         ${formCharm}  <!-- NEW (2026-12-12): evolution charm, in front -->
       </g>
     </g>
@@ -461,6 +469,7 @@ function buildCollection() {
       }).join(", ");
       // NEW (2026-12-12): draw it in the path of the most recent one raised
       const lastForm = raised[raised.length - 1].form || null;
+      const lastOutfit = raised[raised.length - 1].outfit || null;   // NEW (2026-12-12)
       const times = raised.length > 1 ? " ×" + raised.length : "";
       // If you've raised a shiny one, show the shiny version
       const hasShiny = raised.some(function (entry) { return entry.shiny; });
@@ -468,7 +477,7 @@ function buildCollection() {
       item.title = names;                  // shows the names when you hover
       item.innerHTML = `
         <svg class="pet" viewBox="0 0 200 200" data-stage="graduate" data-mood="happy" data-state="idle"
-             aria-hidden="true">${buildPetSVG(species, hasShiny, false, lastForm)}</svg>
+             aria-hidden="true">${buildPetSVG(species, hasShiny, false, lastForm, lastOutfit)}</svg>
         <span>${species.name}${times}</span>
         <small>${names}</small>`;
       // Hover to hear it
@@ -493,6 +502,72 @@ collectionButton.addEventListener("click", function () {
   }
 });
 
+// ===== NEW (2026-12-12): The Wardrobe =====
+
+// Shows how many accessories you've earned on the Wardrobe button
+function showWardrobeButton() {
+  wardrobeButton.textContent = "Wardrobe " + earnedAccessories().length + "/" + ACCESSORIES.length;
+}
+
+// Fills the Wardrobe: one tile per accessory, showing your pet wearing it.
+// Earned ones can be clicked to put on or take off; locked ones say how to earn them.
+function buildWardrobe() {
+  wardrobeGrid.innerHTML = "";
+  const species = findSpecies(data.pet.species);
+  const outfit = data.pet.outfit || { head: null, face: null, neck: null };
+  const earned = earnedAccessories();
+
+  for (const accessory of ACCESSORIES) {
+    const button = document.createElement("button");
+    const wearing = outfit[accessory.slot] === accessory.id;
+    const locked = !earned.includes(accessory.id);
+    // (Locked tiles are dark silhouettes, so they skip the evolution aura:
+    //  without it the accessory's shape is easier to make out)
+    // The preview: your current outfit, with this accessory in its slot.
+    // "{ ...outfit }" makes a copy of the outfit so we don't change the real one.
+    const preview = { ...outfit };
+    preview[accessory.slot] = accessory.id;
+    const drawing = `
+      <svg class="pet" viewBox="0 0 200 200" data-stage="teen" data-mood="happy" data-state="idle"
+           aria-hidden="true">${buildPetSVG(species, data.pet.shiny, false, locked ? null : data.pet.form || null, preview)}</svg>`;
+
+    if (locked) {
+      button.className = "choice locked";
+      button.disabled = true;
+      button.innerHTML = `${drawing}
+        <span>???</span>
+        <small class="accessory-goal">${accessory.goal}</small>`;
+    } else {
+      button.className = "choice accessory" + (wearing ? " wearing" : "");
+      button.innerHTML = `${drawing}
+        <span class="accessory-name" style="color: ${accessory.color}">${accessory.name}</span>
+        <small class="accessory-status">${wearing ? "✓ Wearing" : "Try it on"}</small>`;
+      button.addEventListener("click", function () {
+        // Click to put it on (replacing whatever was in that slot), or take it off
+        const newOutfit = { ...outfit };
+        newOutfit[accessory.slot] = wearing ? null : accessory.id;
+        data.pet.outfit = newOutfit;
+        saveData();
+        drawCurrentPet();
+        buildWardrobe();
+        playSound(data.pet.species);
+      });
+    }
+    wardrobeGrid.appendChild(button);
+  }
+  wardrobeCount.textContent = earned.length + " of " + ACCESSORIES.length
+    + " accessories earned. Click one to put it on or take it off.";
+}
+
+// The Wardrobe button shows or hides the Wardrobe
+wardrobeButton.addEventListener("click", function () {
+  wardrobe.hidden = !wardrobe.hidden;
+  if (!wardrobe.hidden) {
+    buildWardrobe();
+    wardrobe.scrollIntoView({ behavior: "smooth" });
+  }
+});
+
 // Moves a Graduate to the shelf and opens the egg picker for a new one.
 function hatchNewEgg() {
   data.shelf.push({                        // push() adds to the end of a list
@@ -500,11 +575,14 @@ function hatchNewEgg() {
     name: data.pet.name,
     shiny: data.pet.shiny === true,
     form: data.pet.form || null,           // NEW (2026-12-12): its evolution path
+    outfit: data.pet.outfit || null,       // NEW (2026-12-12): what it was wearing
     graduatedOn: todayString(),
   });
   data.pet = null;
   saveData();
   buildCollection();
+  showWardrobeButton();   // NEW (2026-12-12): graduating can unlock an accessory (Star Shades)
+  wardrobe.hidden = true; // NEW (2026-12-12): close the old pet's Wardrobe
   showPicker(true);
 
   // A new egg always starts with a fresh focus session
@@ -741,6 +819,13 @@ function updatePet() {
   showTrait();
 }
 
+// NEW (2026-12-12): redraws the pet you're raising with everything it has:
+// shiny colours, evolution path and outfit.
+function drawCurrentPet() {
+  pet.innerHTML = buildPetSVG(findSpecies(data.pet.species), data.pet.shiny, false,
+    data.pet.form || null, data.pet.outfit || null);
+}
+
 // Makes the pet jump for a few seconds, then go back to the given state.
 function celebrate(stateAfter) {
   pet.dataset.state = "celebrate";
@@ -753,6 +838,7 @@ function celebrate(stateAfter) {
 // Called when a full focus session is finished.
 function rewardFocusSession() {
   const oldStage = getStageIndex(data.pet.xp);
+  const accessoriesBefore = earnedAccessories();   // NEW (2026-12-12): to spot new unlocks
 
   // Facts the traits need, worked out BEFORE we change anything:
   // how long you were away, and which session of the day this is.
@@ -786,7 +872,7 @@ function rewardFocusSession() {
     // (Some traits, like Lucky Foot, make shinies more likely.)
     data.pet.shiny = Math.random() < SHINY_CHANCE * shinyMultiplier();
     saveData();
-    pet.innerHTML = buildPetSVG(species, data.pet.shiny);   // redraw (shiny or not)
+    drawCurrentPet();   // CHANGED (2026-12-12): redraw (shiny or not, with its outfit)
 
     if (data.pet.shiny) {
       message.textContent = "✨ WOW! Your egg hatched into a rare SHINY " + species.name
@@ -811,7 +897,7 @@ function rewardFocusSession() {
     data.pet.form = choosePath(data.pet.habits);
     saveData();
     const path = PATHS[data.pet.form];
-    pet.innerHTML = buildPetSVG(findSpecies(data.pet.species), data.pet.shiny, false, data.pet.form);
+    drawCurrentPet();   // CHANGED (2026-12-12): one helper draws everything
     message.textContent = path.emoji + " " + data.pet.name + " evolved down the " + path.name
       + " path, because " + path.why + "!";
     playSound("hatch", true);
@@ -821,6 +907,14 @@ function rewardFocusSession() {
   if (bonusXP > 0) {
     message.textContent += " ⭐ +" + bonusXP + " bonus XP from " + trait.name + "!";
   }
+
+  // NEW (2026-12-12): tell them about any accessory they just earned
+  for (const id of earnedAccessories()) {
+    if (!accessoriesBefore.includes(id)) {
+      message.textContent += " 🎁 New accessory: " + findAccessory(id).name + "! Try it on in your Wardrobe.";
+    }
+  }
+  showWardrobeButton();
 
   // Tell them about any secret egg they just unlocked
   for (const species of unlocked) {
@@ -994,6 +1088,7 @@ resetButton.addEventListener("click", function () {
 updateScreen();
 showSoundButton();
 buildCollection();
+showWardrobeButton();   // NEW (2026-12-12)
 
 if (data.pet === null || findSpecies(data.pet.species) === undefined) {
   // No egg picked yet (or it was a species we removed): show the picker
@@ -1006,7 +1101,7 @@ if (data.pet === null || findSpecies(data.pet.species) === undefined) {
     saveData();
   }
   // CHANGED (2026-12-12): also draws the pet's evolution path
-  pet.innerHTML = buildPetSVG(findSpecies(data.pet.species), data.pet.shiny, false, data.pet.form || null);
+  drawCurrentPet();
   showPicker(false);
   updatePet();
   if (data.totalSessions > 0) {

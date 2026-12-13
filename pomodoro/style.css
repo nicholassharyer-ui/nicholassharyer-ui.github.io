@@ -782,3 +782,68 @@ footer a {
     animation: none;
   }
 }
+
+/* ===== NEW (2026-12-12): The Wardrobe ===== */
+/* A plum-and-rose "fashion boutique" palette in the rounded Fredoka font.
+   (The help line stays grey to match the other sections' help lines.) */
+
+.wardrobe .wardrobe-heading {
+  width: fit-content;
+  background: linear-gradient(90deg, #6a3d9a, #d6488f);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-family: "Fredoka", "Arial Rounded MT Bold", sans-serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+/* Each accessory's name is written in its own colour (set in accessories.js) */
+.wardrobe .accessory-name {
+  font-family: "Fredoka", "Arial Rounded MT Bold", sans-serif;
+  font-weight: 600;
+}
+
+/* "Try it on" / "✓ Wearing" */
+.wardrobe .accessory-status {
+  color: #9a4f8f;
+  font-family: "Fredoka", "Arial Rounded MT Bold", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* How to earn a locked one, e.g. "Finish 25 sessions" */
+.wardrobe .accessory-goal {
+  color: #8a6a9a;
+  font-family: "Fredoka", "Arial Rounded MT Bold", sans-serif;
+  font-style: italic;
+}
+
+/* Wardrobe tiles are buttons, so they lift on hover (the collection's don't) */
+.wardrobe .choice.accessory {
+  cursor: pointer;
+}
+.wardrobe .choice.accessory:hover {
+  border-color: #b04a8f;
+  transform: translateY(-3px);
+}
+/* ...but they don't grow like the egg picker's cards do */
+.wardrobe .choice:not(.locked):hover .pet {
+  width: 90px;
+  height: 90px;
+}
+.wardrobe .choice:not(.locked):hover .pet .grow {
+  transform: scale(0.9);
+}
+
+/* The accessory your pet is wearing gets a rosy border and tint */
+.wardrobe .choice.wearing {
+  border-color: #d6488f;
+  background: #fbe8f2;
+}
+.wardrobe .choice.wearing .accessory-status {
+  color: #c2407a;
+  font-weight: 700;
+}

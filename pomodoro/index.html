@@ -9,7 +9,7 @@
   <title>Pomodoro Timer | Nicholas Sharyer</title>
   <!-- "../" means "go up one folder". We reuse the main site's stylesheet
        so the colours and buttons match, then add a few timer-only styles. -->
-  <!-- NEW (2026-12-12): "?v=3" is a version number. Browsers keep saved copies of
+  <!-- NEW (2026-12-12): "?v=4" is a version number. Browsers keep saved copies of
        files; changing the number makes them download the new version right away.
        Raise it (v=2, v=3...) whenever you update the CSS or JavaScript files. -->
   <!-- NEW (2026-12-12): the rounded "Fredoka" font from Google Fonts, used for seasonal eggs.
@@ -17,8 +17,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="../style.css?v=3">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="../style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 
 <body>
@@ -103,6 +103,8 @@
       <p class="count">Focus sessions done: <span id="count">0</span></p>
       <p>
         <button class="small-button collection-button" id="collection-button">Collection</button>
+        <!-- NEW (2026-12-12): opens the Wardrobe of accessories -->
+        <button class="small-button collection-button" id="wardrobe-button">Wardrobe</button>
         <!-- Turns pet sounds on and off. JavaScript sets the text. -->
         <button class="small-button collection-button" id="sound-button">Sound</button>
       </p>
@@ -110,6 +112,13 @@
       <!-- ===== The collection =====
            Every species: in colour once you've raised one to Graduate,
            a mystery silhouette until then. Hidden until you click "Collection". -->
+      <!-- NEW (2026-12-12): the Wardrobe. Accessories you've earned, to dress up your pet. -->
+      <section class="collection wardrobe" id="wardrobe" hidden>
+        <h2 class="wardrobe-heading">Wardrobe</h2>
+        <p class="picker-help" id="wardrobe-count"></p>
+        <div class="choices" id="wardrobe-grid"></div>
+      </section>
+
       <section class="collection" id="collection" hidden>
         <h2>My collection</h2>
         <p class="picker-help" id="collection-count"></p>
@@ -123,12 +132,14 @@
   </footer>
 
   <!-- species.js must load first: script.js uses the SPECIES list it creates -->
-  <script src="species.js?v=3"></script>
-  <script src="sounds.js?v=3"></script>
-  <script src="traits.js?v=3"></script>
-  <script src="scenes.js?v=3"></script>
+  <script src="species.js?v=4"></script>
+  <script src="sounds.js?v=4"></script>
+  <script src="traits.js?v=4"></script>
+  <script src="scenes.js?v=4"></script>
   <!-- NEW (2026-12-12): branching evolution paths -->
-  <script src="evolution.js?v=3"></script>
-  <script src="script.js?v=3"></script>
+  <script src="evolution.js?v=4"></script>
+  <!-- NEW (2026-12-12): accessories you earn by studying -->
+  <script src="accessories.js?v=4"></script>
+  <script src="script.js?v=4"></script>
 </body>
 </html>
