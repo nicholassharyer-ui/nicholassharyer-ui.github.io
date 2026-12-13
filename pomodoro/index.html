@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<!-- The Pomodoro timer page. It lives in its own folder, so its address is
+     nicholassharyer-ui.github.io/pomodoro/ -->
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pomodoro Timer | Nicholas Sharyer</title>
+  <!-- "../" means "go up one folder". We reuse the main site's stylesheet
+       so the colours and buttons match, then add a few timer-only styles. -->
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <main class="card">
+    <h1>Pomodoro Timer</h1>
+    <!-- JavaScript changes this text between "Focus time" and "Break time" -->
+    <p class="tagline" id="mode">Focus time</p>
+
+    <!-- The big countdown. JavaScript updates it every second. -->
+    <p class="time" id="time">25:00</p>
+
+    <div class="links">
+      <!-- The same button switches between "Start" and "Pause" -->
+      <button class="button" id="start-button">Start</button>
+      <button class="button secondary" id="reset-button">Reset</button>
+    </div>
+
+    <p class="message" id="message">Work for 25 minutes, then take a 5 minute break.</p>
+    <p class="count">Focus sessions done: <span id="count">0</span></p>
+  </main>
+
+  <footer>
+    <a href="../">&larr; Back to my portfolio</a>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

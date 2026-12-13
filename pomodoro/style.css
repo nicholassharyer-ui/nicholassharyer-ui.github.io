@@ -1,0 +1,36 @@
+/*
+  Timer-only styles. Everything else (colours, the card, the buttons)
+  comes from the main site's style.css, which this page loads first.
+*/
+
+/* The big countdown numbers */
+.time {
+  font-size: 5rem;
+  font-weight: 700;
+  margin: 8px 0 32px;
+  /* "tabular-nums" makes every digit the same width,
+     so the numbers don't wiggle as they count down */
+  font-variant-numeric: tabular-nums;
+}
+
+/* A lighter version of the main button, for the less important "Reset" */
+.button.secondary {
+  background: transparent;
+  color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent);   /* draws an outline */
+}
+
+.button.secondary:hover {
+  background: var(--accent);
+  color: white;
+}
+
+.count {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+footer a {
+  color: var(--muted);
+}

@@ -105,6 +105,45 @@ h1 {
   font-size: 0.9rem;
 }
 
+/* The "Projects" list on the home page */
+.projects {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--bg-bottom);   /* a thin line above the section */
+  text-align: left;
+}
+
+.projects h2 {
+  margin: 0 0 12px;
+  font-size: 1.3rem;
+}
+
+.projects ul {
+  list-style: none;                  /* removes the bullet points */
+  margin: 0;
+  padding: 0;
+}
+
+.projects li {
+  margin-bottom: 12px;
+}
+
+.projects a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.projects a:hover {
+  color: var(--accent-dark);
+}
+
+/* Puts the description on its own line, under the project name */
+.projects span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
 footer {
   margin-top: 24px;
   color: var(--muted);
