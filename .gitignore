@@ -1,0 +1,9 @@
+# NEW (2026-12-12): files git should never upload to the website.
+# Obsidian's own settings (created when you open this folder as a vault)
+.obsidian/
+# Claude Code's local settings (like the preview server)
+.claude/
+# The project "brain" for Claude Code and Obsidian: kept private on this computer,
+# because anything committed here gets published on the website
+CLAUDE.md
+notes/
