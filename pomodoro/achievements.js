@@ -903,6 +903,10 @@ function showNextCelebration() {
   }
   const item = celebrationQueue.shift();
   toastOnScreen = true;
+  // NEW (2026-12-13): the pet does a happy hop (interactions.js loads last, so check it's ready)
+  if (typeof cheerPet === "function") {
+    cheerPet();
+  }
 
   const toast = document.createElement("div");
   if (item.list.length === 1 && !item.title) {

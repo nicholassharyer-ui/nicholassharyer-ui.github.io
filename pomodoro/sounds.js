@@ -301,6 +301,34 @@ const SOUNDS = {
     });
     noise({ length: 0.5, start: 0.05, from: 7000, to: 9000, kind: "bandpass", volume: 0.015 });
   },
+
+  // NEW (2026-12-13): quiet little sounds for pet interactions (interactions.js)
+  pat() {        // a soft two-note chime
+    tone({ pitches: [[0, 1047], [0.4, 1047]], volume: 0.03 });
+    tone({ pitches: [[0, 1319], [0.4, 1319]], start: 0.09, volume: 0.025 });
+  },
+  boop() {       // a gentle "pop"
+    tone({ pitches: [[0, 520], [0.07, 1150]], volume: 0.07 });
+  },
+  munch() {      // three quiet crunchy nibbles
+    [0, 0.17, 0.34].forEach(function (start) {
+      noise({ length: 0.06, start: start, from: 1600, to: 500, kind: "bandpass", volume: 0.07 });
+    });
+  },
+  play() {       // a playful upward twinkle
+    [1319, 1568, 2093].forEach(function (pitch, i) {
+      tone({ pitches: [[0, pitch], [0.25, pitch]], start: i * 0.07, volume: 0.03 });
+    });
+  },
+  nap() {        // a sleepy, falling "mmm"
+    tone({ pitches: [[0, 520], [0.6, 330]], volume: 0.035, muffle: 1200 });
+  },
+  cheer() {      // a soft magical chime that climbs up
+    [1047, 1319, 1568, 2093, 2637].forEach(function (pitch, i) {
+      tone({ pitches: [[0, pitch], [0.5, pitch]], start: i * 0.07, volume: 0.03 });
+    });
+    noise({ length: 0.4, start: 0.2, from: 7000, to: 9000, kind: "bandpass", volume: 0.012 });
+  },
 };
 
 // Plays a sound by name, unless sound is switched off.

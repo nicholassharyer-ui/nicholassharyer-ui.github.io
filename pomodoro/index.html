@@ -9,7 +9,7 @@
   <title>Pomodoro Timer | Nicholas Sharyer</title>
   <!-- "../" means "go up one folder". We reuse the main site's stylesheet
        so the colours and buttons match, then add a few timer-only styles. -->
-  <!-- NEW (2026-12-12): "?v=12" is a version number. Browsers keep saved copies of
+  <!-- NEW (2026-12-12): "?v=13" is a version number. Browsers keep saved copies of
        files; changing the number makes them download the new version right away.
        Raise it (v=2, v=3...) whenever you update the CSS or JavaScript files. -->
   <!-- NEW (2026-12-12): the rounded "Fredoka" font from Google Fonts, used for seasonal eggs.
@@ -18,8 +18,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Patrick+Hand&display=swap">
-  <link rel="stylesheet" href="../style.css?v=12">
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="../style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=13">
 </head>
 
 <body>
@@ -77,6 +77,21 @@
           -->
           <svg id="pet" class="pet" viewBox="0 0 200 200" role="img" aria-label="Your study pet"
                data-stage="egg" data-mood="okay" data-state="idle"></svg>
+        </div>
+
+        <!-- NEW (2026-12-13): the pet interaction menu (interactions.js). The paw button
+             opens a small row of buttons. It hides while a focus session is running. -->
+        <div class="care" id="care">
+          <button class="care-toggle" id="care-toggle" aria-expanded="false" aria-controls="care-menu"
+                  aria-label="Play with your pet" title="Play with your pet">🐾</button>
+          <div class="care-menu" id="care-menu" role="group" aria-label="Interact with your pet" hidden>
+            <button class="care-button" data-action="pet"><span class="care-icon" aria-hidden="true">✋</span><span class="care-label">Pet</span></button>
+            <button class="care-button" data-action="boop"><span class="care-icon" aria-hidden="true">👉</span><span class="care-label">Boop</span></button>
+            <button class="care-button" data-action="treat"><span class="care-icon" aria-hidden="true">🍓</span><span class="care-label">Treat</span></button>
+            <button class="care-button" data-action="play"><span class="care-icon" aria-hidden="true">🧶</span><span class="care-label">Play</span></button>
+            <button class="care-button" data-action="rest"><span class="care-icon" aria-hidden="true">💤</span><span class="care-label">Rest</span></button>
+            <button class="care-button" data-action="celebrate"><span class="care-icon" aria-hidden="true">🎉</span><span class="care-label">Celebrate</span></button>
+          </div>
         </div>
       </div>
 
@@ -268,26 +283,28 @@
   </footer>
 
   <!-- species.js must load first: script.js uses the SPECIES list it creates -->
-  <script src="species.js?v=12"></script>
-  <script src="sounds.js?v=12"></script>
-  <script src="traits.js?v=12"></script>
-  <script src="scenes.js?v=12"></script>
+  <script src="species.js?v=13"></script>
+  <script src="sounds.js?v=13"></script>
+  <script src="traits.js?v=13"></script>
+  <script src="scenes.js?v=13"></script>
   <!-- NEW (2026-12-12): branching evolution paths -->
-  <script src="evolution.js?v=12"></script>
+  <script src="evolution.js?v=13"></script>
   <!-- NEW (2026-12-12): accessories you earn by studying -->
-  <script src="accessories.js?v=12"></script>
+  <script src="accessories.js?v=13"></script>
   <!-- NEW (2026-12-12): speech bubbles -->
-  <script src="speech.js?v=12"></script>
+  <script src="speech.js?v=13"></script>
   <!-- NEW (2026-12-12): the cozy study room -->
-  <script src="room.js?v=12"></script>
-  <script src="script.js?v=12"></script>
+  <script src="room.js?v=13"></script>
+  <script src="script.js?v=13"></script>
   <!-- NEW (2026-12-12): the share card (uses things script.js sets up, so it loads after it) -->
-  <script src="share.js?v=12"></script>
+  <script src="share.js?v=13"></script>
   <!-- NEW (2026-12-12): task history -->
-  <script src="history.js?v=12"></script>
+  <script src="history.js?v=13"></script>
   <!-- NEW (2026-12-12): the Milestone Journal (loads last: it uses things from all the others) -->
-  <script src="achievements.js?v=12"></script>
+  <script src="achievements.js?v=13"></script>
   <!-- NEW (2026-12-12): the timer settings (custom focus and break lengths) -->
-  <script src="timer-settings.js?v=12"></script>
+  <script src="timer-settings.js?v=13"></script>
+  <!-- NEW (2026-12-13): pet interactions (petting, boops, treats, play, naps) -->
+  <script src="interactions.js?v=13"></script>
 </body>
 </html>

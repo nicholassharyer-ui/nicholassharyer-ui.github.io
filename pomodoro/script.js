@@ -421,6 +421,20 @@ function buildPetSVG(species, shiny = false, withScene = false, form = null, out
         ${species.face || ""}
         ${mouths}
 
+        <!-- NEW (2026-12-13): faces for petting, booping, treats and naps (interactions.js).
+             They're hidden until data-face is set, and the normal face comes back afterwards. -->
+        <g class="react-face" stroke="${INK}" stroke-width="4" stroke-linecap="round" fill="none">
+          <g class="rf-eyes-content"><path d="M67 116 Q76 104 85 116" /><path d="M115 116 Q124 104 133 116" /></g>
+          <g class="rf-eyes-sleep"><path d="M67 110 Q76 119 85 110" /><path d="M115 110 Q124 119 133 110" /></g>
+          <g class="rf-eyes-surprised" stroke="none">
+            <circle cx="76" cy="112" r="8" fill="#4a3326" /><circle cx="124" cy="112" r="8" fill="#4a3326" />
+            <circle cx="78.5" cy="109" r="2.8" fill="white" /><circle cx="126.5" cy="109" r="2.8" fill="white" />
+          </g>
+          ${species.noMouth ? "" : `
+            <path class="rf-mouth-open" d="M90 133 Q100 147 110 133 Z" fill="#c4505a" stroke-width="3" stroke-linejoin="round" />
+            <ellipse class="rf-mouth-o" cx="100" cy="137" rx="4.5" ry="5" fill="#c4505a" stroke-width="3" />`}
+        </g>
+
         <g class="book">
           <rect x="66" y="146" width="68" height="36" rx="5" fill="#fffaf4" stroke="ink" />
           <line x1="100" y1="146" x2="100" y2="182" stroke="ink-color" stroke-width="3" />
@@ -440,6 +454,8 @@ function buildPetSVG(species, shiny = false, withScene = false, form = null, out
 
         <g class="outfit">${buildOutfit(outfit, species)}</g>  <!-- NEW (2026-12-12): accessories -->
         ${formCharm}  <!-- NEW (2026-12-12): evolution charm, in front -->
+        <!-- NEW (2026-12-13): an invisible spot over the nose: click it to boop (interactions.js) -->
+        <circle class="nose-spot" cx="100" cy="126" r="13" fill="white" fill-opacity="0" />
       </g>
     </g>
     ${sceneExtra}`;
@@ -1071,6 +1087,10 @@ function rewardFocusSession(minutes) {
   updatePet();
   celebrate("idle");
   petSay(speech, 5000);   // NEW (2026-12-12)
+  // NEW (2026-12-13): a shiny gets a burst of sparkles around it (interactions.js)
+  if (speech === "shinyFound") {
+    sparkleBurst();
+  }
 }
 
 // The Rename button. prompt() shows a small box where you can type.
@@ -1095,33 +1115,14 @@ function currentSound() {
 }
 
 // Hover over your pet to hear it
+// CHANGED (2026-12-13): not while you're focusing (the pet keeps quiet then)
 pet.addEventListener("mouseenter", function () {
-  playSound(currentSound());
+  if (!focusingNow()) {
+    playSound(currentSound());
+  }
 });
 
-// Click your pet to pet it: it plays its sound, hearts float up, and it does a
-// happy hop (unless it's busy studying with you).
-pet.addEventListener("click", function () {
-  playSound(currentSound(), true);
-  petSay("pet");   // NEW (2026-12-12)
-  for (let i = 0; i < 3; i++) {
-    const heart = document.createElement("span");
-    heart.className = "heart";
-    heart.textContent = pet.dataset.stage === "egg" ? "✨" : "♥";
-    // Spread the hearts out a little, and start each one a moment apart
-    heart.style.left = (40 + Math.random() * 20) + "%";
-    heart.style.animationDelay = (i * 0.15) + "s";
-    petArea.appendChild(heart);
-    // When its float-up animation ends, remove the heart from the page
-    heart.addEventListener("animationend", function () { heart.remove(); });
-  }
-  if (pet.dataset.state === "idle") {
-    pet.dataset.state = "celebrate";
-    setTimeout(function () {
-      if (pet.dataset.state === "celebrate") pet.dataset.state = "idle";
-    }, 900);
-  }
-});
+// CHANGED (2026-12-13): clicking, stroking and booping the pet now live in interactions.js
 
 // The sound on/off button
 function showSoundButton() {
